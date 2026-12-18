@@ -124,8 +124,8 @@
           </button>
         </nav>
 
-        <!-- Controles derechos: Tasa BCV + Mi Pedido -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Controles derechos: Tasa BCV + Compartir + Mi Pedido -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
           <div class="hidden sm:flex items-center gap-1.5 bg-white border border-madera/20 rounded-full px-3 py-1 text-xs shadow-xs" title="Editar tasa BCV del día">
             <span class="text-selva font-bold">BCV:</span>
             <input id="bcvRateTop" type="number" step="0.01" min="1" value="60.50"
@@ -133,6 +133,15 @@
               aria-label="Tasa BCV en Bolívares por dólar" />
             <span class="text-madera/70 font-medium">Bs/$</span>
           </div>
+
+          <button type="button" onclick="shareCapacoLink()"
+            class="bg-white border border-selva/30 text-madera hover:bg-pergaminoDark px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition"
+            aria-label="Compartir enlace de CAPACO" title="Compartir enlace">
+            <svg class="w-4 h-4 text-selva" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+            </svg>
+            <span class="hidden lg:inline">Compartir</span>
+          </button>
 
           <button onclick="openCartDrawer()" class="relative btn-guacamaya text-white px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -210,7 +219,16 @@
           <button onclick="switchView('enciclopedia')" class="btn-selva text-white font-bold text-sm px-6 py-3 rounded-full shadow-md">
             Explorar Ingredientes
           </button>
+          <button id="shareCapacoBtn" type="button" onclick="shareCapacoLink()"
+            class="inline-flex items-center gap-2 rounded-full border-2 border-selva/30 bg-white/90 px-5 py-2.5 text-sm font-bold text-madera hover:bg-pergaminoDark shadow-sm transition"
+            aria-label="Compartir enlace de CAPACO">
+            <svg class="w-4 h-4 text-selva" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+            </svg>
+            <span>Compartir menú</span>
+          </button>
         </div>
+        <span id="shareFeedback" class="block text-xs font-semibold text-selva min-h-[1rem]" role="status" aria-live="polite"></span>
       </div>
 
       <!-- Tarjeta interactiva Tasa BCV del día -->
@@ -322,6 +340,8 @@
         <button onclick="switchView('enciclopedia')" class="hover:text-fruto transition">Ingredientes</button>
         <span class="opacity-40">•</span>
         <button onclick="switchView('territorio')" class="hover:text-fruto transition">Pueblo Baré y Origen</button>
+        <span class="opacity-40">•</span>
+        <button onclick="shareCapacoLink()" class="hover:text-fruto transition">Compartir enlace</button>
       </div>
     </div>
   </footer>
@@ -425,7 +445,45 @@
   ========================================================== -->
   <script>
     // ---------------------------------------------------------
-    // 0. LOGO CIRCULAR SVG FIEL AL EMBLEMA OFICIAL DE CAPACO
+    // 0. COMPARTIR ENLACE DE LA PÁGINA
+    // ---------------------------------------------------------
+    async function shareCapacoLink() {
+      const shareData = {
+        title: 'CAPACO – Sabores Amazónicos · Pueblo Baré',
+        text: 'Mira el menú interactivo y la enciclopedia de ingredientes de CAPACO:',
+        url: 'https://atahualpa680.github.io/capaco-menu/'
+      };
+      const feedback = document.getElementById('shareFeedback');
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          if (feedback) feedback.textContent = 'Enlace compartido.';
+          showToast('¡Enlace compartido!');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        if (feedback) feedback.textContent = 'Enlace copiado al portapapeles.';
+        showToast('Enlace copiado al portapapeles');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = shareData.url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (feedback) feedback.textContent = 'Enlace copiado al portapapeles.';
+        showToast('Enlace copiado al portapapeles');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 1. LOGO CIRCULAR SVG FIEL AL EMBLEMA OFICIAL DE CAPACO
     // ---------------------------------------------------------
     const CAPACO_LOGO_SVG = `
       <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAPACO Sabores Amazónicos Pueblo Baré">
@@ -529,7 +587,7 @@
     }
 
     // ---------------------------------------------------------
-    // 1. INGREDIENTES AMAZÓNICOS (10 FICHAS)
+    // 2. INGREDIENTES AMAZÓNICOS (10 FICHAS)
     // ---------------------------------------------------------
     const INGREDIENTS = [
       {
@@ -655,7 +713,7 @@
     ];
 
     // ---------------------------------------------------------
-    // 2. MENÚ COMPLETO DE CAPACO
+    // 3. MENÚ COMPLETO DE CAPACO
     // ---------------------------------------------------------
     const SIDE_CHOICES = [
       'Ensalada Cabeza de Gallo',
@@ -839,7 +897,7 @@
     ];
 
     // ---------------------------------------------------------
-    // 3. ORIGEN Y TERRITORIO (PUEBLO BARÉ)
+    // 4. ORIGEN Y TERRITORIO (PUEBLO BARÉ)
     // ---------------------------------------------------------
     const TERRITORIES = [
       { id: 'maipure', name: 'Maipure', type: 'Raudal del Orinoco', dish: 'Lajas de Maipure', dishId: 'e1', desc: 'Los antiguos raudales de Maipure en el Alto Orinoco inspiran nuestras arepitas de maíz, chía y afrecho: energía noble y llena de identidad para comenzar la experiencia.' },
@@ -853,7 +911,7 @@
     ];
 
     // ---------------------------------------------------------
-    // 4. ESTADO Y UTILIDADES
+    // 5. ESTADO Y UTILIDADES
     // ---------------------------------------------------------
     let state = {
       view: 'menu',
@@ -881,7 +939,7 @@
     const getIngredientById = (id) => INGREDIENTS.find(i => i.id === id);
 
     // ---------------------------------------------------------
-    // 5. NAVEGACIÓN & BCV
+    // 6. NAVEGACIÓN & BCV
     // ---------------------------------------------------------
     function switchView(viewName) {
       state.view = viewName;
@@ -918,7 +976,7 @@
     }
 
     // ---------------------------------------------------------
-    // 6. RENDER MENÚ
+    // 7. RENDER MENÚ
     // ---------------------------------------------------------
     function renderMenuCategories() {
       document.getElementById('menuCategoryTabs').innerHTML = MENU_CATEGORIES.map(cat => {
@@ -1016,7 +1074,7 @@
     }
 
     // ---------------------------------------------------------
-    // 7. MODAL DE PLATO
+    // 8. MODAL DE PLATO
     // ---------------------------------------------------------
     function openDishModal(dishId) {
       const dish = MENU_ITEMS.find(d => d.id === dishId);
@@ -1189,7 +1247,7 @@
     }
 
     // ---------------------------------------------------------
-    // 8. CARRITO / COMANDA
+    // 9. CARRITO / COMANDA
     // ---------------------------------------------------------
     function openCartDrawer() {
       document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
@@ -1280,7 +1338,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. ENCICLOPEDIA DE INGREDIENTES
+    // 10. ENCICLOPEDIA DE INGREDIENTES
     // ---------------------------------------------------------
     function renderEncyclopediaCategories() {
       document.getElementById('encyclopediaCategoryTabs').innerHTML = ENCY_CATEGORIES.map(cat => {
@@ -1404,7 +1462,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. ORIGEN Y TERRITORIO
+    // 11. ORIGEN Y TERRITORIO
     // ---------------------------------------------------------
     function renderTerritories() {
       document.getElementById('territoryButtons').innerHTML = TERRITORIES.map(t => {
@@ -1449,7 +1507,7 @@
     }
 
     // ---------------------------------------------------------
-    // 11. INIT
+    // 12. INIT
     // ---------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       injectBrandLogos();
