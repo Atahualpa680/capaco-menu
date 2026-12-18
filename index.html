@@ -128,8 +128,8 @@
         <div class="flex items-center gap-2 sm:gap-2.5">
           <div class="hidden sm:flex items-center gap-1.5 bg-white border border-madera/20 rounded-full px-3 py-1 text-xs shadow-xs" title="Editar tasa BCV del día">
             <span class="text-selva font-bold">BCV:</span>
-            <input id="bcvRateTop" type="number" step="0.01" min="1" value="60.50"
-              class="w-16 bg-transparent text-madera font-bold text-right focus:outline-none focus:bg-pergamino rounded px-1"
+            <input id="bcvRateTop" type="number" step="0.01" min="1" value="60.50" readonly
+              class="w-16 bg-transparent text-madera font-bold text-right focus:outline-none focus:bg-pergamino rounded px-1 cursor-not-allowed opacity-80"
               aria-label="Tasa BCV en Bolívares por dólar" />
             <span class="text-madera/70 font-medium">Bs/$</span>
           </div>
@@ -239,8 +239,8 @@
         </div>
         <div class="flex items-center gap-2 bg-pergamino border border-madera/20 rounded-2xl px-3.5 py-2.5">
           <span class="text-xs font-bold text-madera/70">1 USD =</span>
-          <input id="bcvRateHero" type="number" step="0.01" min="1" value="60.50"
-            class="w-full bg-transparent text-2xl font-extrabold text-madera text-right focus:outline-none"
+          <input id="bcvRateHero" type="number" step="0.01" min="1" value="60.50" 
+            class="w-full bg-transparent text-2xl font-extrabold text-madera text-right focus:outline-none cursor-not-allowed"
             aria-label="Editar tasa BCV" />
           <span class="text-sm font-extrabold text-selva">Bs.</span>
         </div>
@@ -249,9 +249,9 @@
         </p>
         <div class="mt-2 flex items-center justify-between gap-2 text-[10px] text-madera/70">
           <span id="bcvUpdatedAt" class="font-semibold">Guardado local automático</span>
-          <button type="button" onclick="copyBcvShareLink()" class="text-turquesa font-bold hover:underline">
-            Copiar enlace con tasa
-          </button>
+          <button id="copyRateLinkBtn" type="button" onclick="copyBcvShareLink()" class="hidden text-turquesa font-bold hover:underline">
+  Copiar enlace con tasa
+</button>
         </div>
       </div>
     </div>
