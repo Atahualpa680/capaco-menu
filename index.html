@@ -1077,7 +1077,7 @@ function bindLogoUploader() {
   [topInput, heroInput].forEach((input) => {
     if (!input) return;
     input.readOnly = !admin;
-    input.disabled = !admin;
+    input.disabled = false;
     input.classList.toggle('cursor-not-allowed', !admin);
     input.classList.toggle('opacity-80', !admin);
   });
@@ -1088,9 +1088,22 @@ function bindLogoUploader() {
 
   if (!admin) return;
 
-  // Aquí van tus listeners actuales de input/change para llamar a applyBcvRate(...)
-}
+  const syncFromInput = (e) => {
+    const raw = String(e.target.value ?? '').replace(',', '.').trim();
+    const parsed = parseFloat(raw);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    applyBcvRate(parsed, new Date().toISOString(), true);
+  };
 
+  [topInput, heroInput].forEach((input) => {
+    if (!input || input.dataset.bcvBound === '1') return;
+    input.dataset.bcvBound = '1';
+    input.addEventListener('change', syncFromInput);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') syncFromInput(e);
+    });
+  });
+}
     async function copyBcvShareLink() {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const shareUrl = `${baseUrl}?bcv=${encodeURIComponent(state.bcvRate.toFixed(2))}`;
