@@ -235,7 +235,7 @@
       <div class="w-full max-w-xs bg-white/90 border-2 border-selva/25 rounded-3xl p-5 shadow-lg shrink-0">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <span class="text-xs uppercase tracking-widest text-selva font-extrabold">Tasa BCV del día</span>
-          <span class="text-[10px] font-bold uppercase bg-fruto/15 text-fruto border border-fruto/30 px-2 py-0.5 rounded-full">Editable</span>
+          <span id="bcvModeBadge" class="text-[10px] font-bold uppercase bg-fruto/15 text-fruto border border-fruto/30 px-2 py-0.5 rounded-full">Solo lectura</span>
         </div>
         <div class="flex items-center gap-2 bg-pergamino border border-madera/20 rounded-2xl px-3.5 py-2.5">
           <span class="text-xs font-bold text-madera/70">1 USD =</span>
@@ -1073,6 +1073,11 @@ function bindLogoUploader() {
   const topInput = document.getElementById('bcvRateTop');
   const heroInput = document.getElementById('bcvRateHero');
   const copyBtn = document.getElementById('copyRateLinkBtn');
+  const badge = document.getElementById('bcvModeBadge');
+if (badge) {
+  badge.textContent = admin ? 'Editable' : 'Solo lectura';
+  badge.classList.remove('hidden');
+}
 
   [topInput, heroInput].forEach((input) => {
     if (!input) return;
