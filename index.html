@@ -969,6 +969,7 @@
       const urlRate = parseFloat(params.get('bcv'));
       if (!Number.isNaN(urlRate) && urlRate > 0) {
         applyBcvRate(urlRate, new Date().toISOString(), true);
+        history.replaceState({}, '', window.location.pathname);
         return;
       }
 
