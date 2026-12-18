@@ -247,9 +247,15 @@
         <p class="text-[11px] text-madera/70 mt-2.5 leading-snug">
           Todos los precios del menú y tu comanda se convierten en tiempo real a Bolívares.
         </p>
+        <div class="mt-2 flex items-center justify-between gap-2 text-[10px] text-madera/70">
+          <span id="bcvUpdatedAt" class="font-semibold">Guardado local automático</span>
+          <button type="button" onclick="copyBcvShareLink()" class="text-turquesa font-bold hover:underline">
+            Copiar enlace con tasa
+          </button>
+        </div>
       </div>
     </div>
-  </section>
+  
 
   <!-- =========================================================
        CONTENIDO PRINCIPAL
@@ -451,7 +457,7 @@
       const shareData = {
         title: 'CAPACO – Sabores Amazónicos · Pueblo Baré',
         text: 'Mira el menú interactivo y la enciclopedia de ingredientes de CAPACO:',
-        url: 'https://atahualpa680.github.io/capaco-menu/'
+        url: 'https://capaco.pages.dev'
       };
       const feedback = document.getElementById('shareFeedback');
 
@@ -956,25 +962,92 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    const BCV_STORAGE_KEY = 'capaco_bcv_config_v1';
+
+    function loadSavedBcvConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const urlRate = parseFloat(params.get('bcv'));
+      if (!Number.isNaN(urlRate) && urlRate > 0) {
+        applyBcvRate(urlRate, new Date().toISOString(), true);
+        return;
+      }
+
+      try {
+        const raw = localStorage.getItem(BCV_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.rate === 'number' && parsed.rate > 0) {
+            applyBcvRate(parsed.rate, parsed.updatedAt || new Date().toISOString(), false);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      applyBcvRate(state.bcvRate, null, false);
+    }
+
+    function applyBcvRate(rate, updatedAt = new Date().toISOString(), persist = true) {
+      const parsed = parseFloat(rate);
+      if (Number.isNaN(parsed) || parsed <= 0) return;
+
+      state.bcvRate = parsed;
+      const topInput = document.getElementById('bcvRateTop');
+      const heroInput = document.getElementById('bcvRateHero');
+      const cartLabel = document.getElementById('cartBcvLabel');
+      const stampEl = document.getElementById('bcvUpdatedAt');
+
+      if (topInput && document.activeElement !== topInput) topInput.value = parsed.toFixed(2);
+      if (heroInput && document.activeElement !== heroInput) heroInput.value = parsed.toFixed(2);
+      if (cartLabel) cartLabel.textContent = parsed.toFixed(2);
+
+      if (stampEl && updatedAt) {
+        const formatted = new Date(updatedAt).toLocaleString('es-VE', {
+          dateStyle: 'short',
+          timeStyle: 'short'
+        });
+        stampEl.textContent = `Actualizada: ${formatted}`;
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(BCV_STORAGE_KEY, JSON.stringify({ rate: parsed, updatedAt }));
+        } catch (_) {}
+      }
+
+      renderMenu();
+      renderCart();
+      if (state.modalDish) updateModalPricing();
+    }
+
     function bindBcvInputs() {
       const topInput = document.getElementById('bcvRateTop');
       const heroInput = document.getElementById('bcvRateHero');
       const handleUpdate = (val) => {
         const parsed = parseFloat(val);
-        if (!isNaN(parsed) && parsed > 0) {
-          state.bcvRate = parsed;
-          topInput.value = parsed;
-          heroInput.value = parsed;
-          document.getElementById('cartBcvLabel').textContent = parsed.toFixed(2);
-          renderMenu();
-          renderCart();
-          if (state.modalDish) updateModalPricing();
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          applyBcvRate(parsed, new Date().toISOString(), true);
         }
       };
       topInput.addEventListener('input', (e) => handleUpdate(e.target.value));
       heroInput.addEventListener('input', (e) => handleUpdate(e.target.value));
     }
 
+    async function copyBcvShareLink() {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const shareUrl = `${baseUrl}?bcv=${encodeURIComponent(state.bcvRate.toFixed(2))}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast(`Enlace copiado con tasa ${state.bcvRate.toFixed(2)} Bs/$`);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Enlace copiado con tasa ${state.bcvRate.toFixed(2)} Bs/$`);
+      }
+    }
     // ---------------------------------------------------------
     // 7. RENDER MENÚ
     // ---------------------------------------------------------
