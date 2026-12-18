@@ -1069,17 +1069,27 @@ function bindLogoUploader() {
     }
 
     function bindBcvInputs() {
-      const topInput = document.getElementById('bcvRateTop');
-      const heroInput = document.getElementById('bcvRateHero');
-      const handleUpdate = (val) => {
-        const parsed = parseFloat(val);
-        if (!Number.isNaN(parsed) && parsed > 0) {
-          applyBcvRate(parsed, new Date().toISOString(), true);
-        }
-      };
-      topInput.addEventListener('input', (e) => handleUpdate(e.target.value));
-      heroInput.addEventListener('input', (e) => handleUpdate(e.target.value));
-    }
+  const admin = typeof isLogoAdminMode === 'function' ? isLogoAdminMode() : false;
+  const topInput = document.getElementById('bcvRateTop');
+  const heroInput = document.getElementById('bcvRateHero');
+  const copyBtn = document.getElementById('copyRateLinkBtn');
+
+  [topInput, heroInput].forEach((input) => {
+    if (!input) return;
+    input.readOnly = !admin;
+    input.disabled = !admin;
+    input.classList.toggle('cursor-not-allowed', !admin);
+    input.classList.toggle('opacity-80', !admin);
+  });
+
+  if (copyBtn) {
+    copyBtn.classList.toggle('hidden', !admin);
+  }
+
+  if (!admin) return;
+
+  // Aquí van tus listeners actuales de input/change para llamar a applyBcvRate(...)
+}
 
     async function copyBcvShareLink() {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
