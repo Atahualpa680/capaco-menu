@@ -565,32 +565,80 @@
       </svg>
     `;
 
-    function injectBrandLogos() {
-      document.querySelectorAll('.capaco-logo-svg').forEach(el => {
-        el.innerHTML = CAPACO_LOGO_SVG;
-      });
-    }
+    const CAPACO_LOGO_PNG = './assets/copaco1.png'; // Ajusta a la ruta real del PNG en el repo
+const CAPACO_LOGO_STORAGE_KEY = 'capaco_logo_override_v1';
 
-    function bindLogoUploader() {
-      const input = document.getElementById('logoFileInput');
-      if (!input) return;
-      input.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.querySelectorAll('.capaco-logo-img').forEach(img => {
-            img.src = ev.target.result;
-            img.classList.remove('hidden');
-          });
-          document.querySelectorAll('.capaco-logo-svg').forEach(div => {
-            div.classList.add('hidden');
-          });
-          showToast('Logo oficial cargado correctamente');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+function isLogoAdminMode() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === '1') {
+    try {
+      localStorage.setItem('capaco_admin', '1');
+    } catch (_) {}
+    return true;
+  }
+  try {
+    return localStorage.getItem('capaco_admin') === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function applyBrandLogoSrc(src) {
+  document.querySelectorAll('.capaco-logo-img').forEach(img => {
+    img.src = src;
+    img.classList.remove('hidden');
+  });
+  document.querySelectorAll('.capaco-logo-svg').forEach(div => {
+    div.classList.add('hidden');
+  });
+}
+
+function injectBrandLogos() {
+  let savedLogo = '';
+  try {
+    savedLogo = localStorage.getItem(CAPACO_LOGO_STORAGE_KEY) || '';
+  } catch (_) {}
+
+  const activeSrc = savedLogo || CAPACO_LOGO_PNG;
+  if (activeSrc) {
+    applyBrandLogoSrc(activeSrc);
+    return;
+  }
+
+  document.querySelectorAll('.capaco-logo-svg').forEach(el => {
+    el.innerHTML = CAPACO_LOGO_SVG;
+  });
+}
+
+function bindLogoUploader() {
+  const input = document.getElementById('logoFileInput');
+  const trigger = input?.closest('label') || document.getElementById('logoUploadTrigger');
+  const admin = isLogoAdminMode();
+
+  if (!admin) {
+    trigger?.classList.add('hidden');
+    input?.classList.add('hidden');
+    return;
+  }
+
+  trigger?.classList.remove('hidden');
+  if (!input) return;
+
+  input.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      try {
+        localStorage.setItem(CAPACO_LOGO_STORAGE_KEY, dataUrl);
+      } catch (_) {}
+      applyBrandLogoSrc(dataUrl);
+      showToast('Logo oficial cargado correctamente');
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
     // ---------------------------------------------------------
     // 2. INGREDIENTES AMAZÓNICOS (10 FICHAS)
