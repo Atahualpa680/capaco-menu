@@ -126,7 +126,7 @@
 
         <!-- Controles derechos: Tasa BCV + Compartir + Mi Pedido -->
         <div class="flex items-center gap-2 sm:gap-2.5">
-          <div class="hidden sm:flex items-center gap-1.5 bg-white border border-madera/20 rounded-full px-3 py-1 text-xs shadow-xs" title="Editar tasa BCV del día">
+          <div class="hidden sm:flex items-center gap-1.5 bg-white border border-madera/20 rounded-full px-3 py-1 text-xs shadow-xs" title="Tasa BCV del día">
             <span class="text-selva font-bold">BCV:</span>
             <input id="bcvRateTop" type="number" step="0.01" min="1" value="60.50" readonly
               class="w-16 bg-transparent text-madera font-bold text-right focus:outline-none focus:bg-pergamino rounded px-1 cursor-not-allowed opacity-80"
@@ -181,21 +181,25 @@
     </svg>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10">
-      <!-- Disco del Logo Oficial -->
+      <!-- Disco del Logo Oficial (bloqueado para clientes) -->
       <div class="flex flex-col items-center shrink-0">
         <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-pergamino logo-ring overflow-hidden flex items-center justify-center relative">
-          <!-- Para reemplazar el SVG por tu archivo PNG fijo, coloca tu ruta en src="logo-capaco.png" y quita la clase "hidden" -->
           <img class="capaco-logo-img hidden w-full h-full object-cover" alt="Logo Oficial CAPACO Sabores Amazónicos Pueblo Baré" />
           <div class="capaco-logo-svg w-full h-full flex items-center justify-center"></div>
         </div>
-        <!-- Opción discreta para subir el PNG del logo -->
-        <label class="mt-3 cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-semibold text-madera/70 hover:text-turquesa transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/>
-          </svg>
-          <span>Cargar PNG oficial del logo</span>
-          <input id="logoFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-        </label>
+        <!-- Carga de logo exclusiva para administrador autenticado -->
+        <div id="logoAdminControls" class="hidden mt-3 flex flex-col items-center gap-1.5">
+          <label id="logoUploadTrigger" class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-semibold text-madera/80 hover:text-turquesa transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/>
+            </svg>
+            <span>Cargar PNG oficial del logo</span>
+            <input id="logoFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+          <button type="button" onclick="resetCustomLogo()" class="text-[10px] font-semibold text-guacamaya hover:underline">
+            Restaurar logo por defecto
+          </button>
+        </div>
       </div>
 
       <!-- Texto principal & CTAs -->
@@ -231,31 +235,31 @@
         <span id="shareFeedback" class="block text-xs font-semibold text-selva min-h-[1rem]" role="status" aria-live="polite"></span>
       </div>
 
-      <!-- Tarjeta interactiva Tasa BCV del día -->
+      <!-- Tarjeta Tasa BCV del día (sin etiqueta "Solo lectura" para clientes) -->
       <div class="w-full max-w-xs bg-white/90 border-2 border-selva/25 rounded-3xl p-5 shadow-lg shrink-0">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <span class="text-xs uppercase tracking-widest text-selva font-extrabold">Tasa BCV del día</span>
-          <span id="bcvModeBadge" class="text-[10px] font-bold uppercase bg-fruto/15 text-fruto border border-fruto/30 px-2 py-0.5 rounded-full">Solo lectura</span>
+          <span id="bcvModeBadge" class="hidden text-[10px] font-bold uppercase bg-selva/15 text-selva border border-selva/30 px-2 py-0.5 rounded-full">Admin · Editable</span>
         </div>
         <div class="flex items-center gap-2 bg-pergamino border border-madera/20 rounded-2xl px-3.5 py-2.5">
           <span class="text-xs font-bold text-madera/70">1 USD =</span>
-          <input id="bcvRateHero" type="number" step="0.01" min="1" value="60.50" 
+          <input id="bcvRateHero" type="number" step="0.01" min="1" value="60.50" readonly
             class="w-full bg-transparent text-2xl font-extrabold text-madera text-right focus:outline-none cursor-not-allowed"
-            aria-label="Editar tasa BCV" />
+            aria-label="Tasa BCV" />
           <span class="text-sm font-extrabold text-selva">Bs.</span>
         </div>
         <p class="text-[11px] text-madera/70 mt-2.5 leading-snug">
           Todos los precios del menú y tu comanda se convierten en tiempo real a Bolívares.
         </p>
         <div class="mt-2 flex items-center justify-between gap-2 text-[10px] text-madera/70">
-          <span id="bcvUpdatedAt" class="font-semibold">Guardado local automático</span>
+          <span id="bcvUpdatedAt" class="font-semibold">Tasa vigente</span>
           <button id="copyRateLinkBtn" type="button" onclick="copyBcvShareLink()" class="hidden text-turquesa font-bold hover:underline">
-  Copiar enlace con tasa
-</button>
+            Copiar enlace con tasa
+          </button>
         </div>
       </div>
     </div>
-  
+  </section>
 
   <!-- =========================================================
        CONTENIDO PRINCIPAL
@@ -348,9 +352,47 @@
         <button onclick="switchView('territorio')" class="hover:text-fruto transition">Pueblo Baré y Origen</button>
         <span class="opacity-40">•</span>
         <button onclick="shareCapacoLink()" class="hover:text-fruto transition">Compartir enlace</button>
+        <span class="opacity-40">•</span>
+        <button id="adminToggleBtn" type="button" onclick="openAdminAuthModal()" class="hover:text-fruto transition">Admin</button>
       </div>
     </div>
   </footer>
+
+  <!-- MODAL: ACCESO ADMINISTRADOR CON CONTRASEÑA -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-madera/65 backdrop-blur-sm">
+    <div class="bg-pergamino border-2 border-selva/30 rounded-3xl max-w-sm w-full shadow-2xl animate-fade-in overflow-hidden">
+      <div class="bg-madera text-pergamino px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-fruto font-bold">Gestión Interna</span>
+          <h3 class="font-display text-xl font-bold">Modo Administrador</h3>
+        </div>
+        <button onclick="closeAdminAuthModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg leading-none" aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="adminLoginForm" onsubmit="submitAdminPassword(event)" class="p-6 space-y-4">
+        <p id="adminAuthStatusText" class="text-xs text-madera/80 leading-relaxed">
+          Ingresa la contraseña de administración para editar la tasa BCV, gestionar el logotipo y copiar enlaces con tasa.
+        </p>
+
+        <div id="adminPasswordGroup">
+          <label for="adminPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-madera mb-1.5">Contraseña</label>
+          <input id="adminPasswordInput" type="password" autocomplete="current-password" required
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-madera/20 text-sm focus:outline-none focus:ring-2 focus:ring-selvaLight" />
+          <p id="adminAuthError" class="hidden text-xs font-semibold text-guacamaya mt-1.5">Contraseña incorrecta.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="adminLogoutBtn" type="button" onclick="logoutAdminMode()" class="hidden px-4 py-2.5 rounded-xl bg-guacamaya/10 text-guacamaya text-xs font-bold hover:bg-guacamaya/20 transition">
+            Cerrar sesión
+          </button>
+          <button id="adminSubmitBtn" type="submit" class="btn-selva text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow">
+            Entrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL: CONFIGURAR PLATO -->
   <div id="dishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-madera/65 backdrop-blur-sm">
@@ -447,7 +489,7 @@
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT: LOGO SVG FIEL, DATOS Y LÓGICA INTERACTIVA
+       JAVASCRIPT: LOGO SVG FIEL, AUTH ADMIN, DATOS Y LÓGICA
   ========================================================== -->
   <script>
     // ---------------------------------------------------------
@@ -489,45 +531,158 @@
     }
 
     // ---------------------------------------------------------
+    // 0B. AUTENTICACIÓN DE ADMINISTRADOR (HASH SHA-256)
+    // ---------------------------------------------------------
+    const ADMIN_AUTH_KEY = 'capaco_admin_auth_v1';
+    // SHA-256 de "capaco2026" -> cámbialo por el hash de tu contraseña propia
+    const ADMIN_PASSWORD_SHA256 = '4c5124ca6d4714be0b8075c35bb1f2ca8f10a3b963d4a35fa47f16dc53042da1';
+    let pendingAdminQueryPrompt = false;
+
+    async function sha256Hex(text) {
+      const buf = new TextEncoder().encode(text);
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function isAdminAuthenticated() {
+      try {
+        return sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isLogoAdminMode() {
+      return isAdminAuthenticated();
+    }
+
+    function handleAdminQueryParam() {
+      const params = new URLSearchParams(window.location.search);
+      const adminParam = params.get('admin');
+      if (adminParam === '0') {
+        try {
+          sessionStorage.removeItem(ADMIN_AUTH_KEY);
+          localStorage.removeItem('capaco_admin');
+        } catch (_) {}
+        history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+      if (adminParam === '1' && !isAdminAuthenticated()) {
+        pendingAdminQueryPrompt = true;
+      }
+    }
+
+    function openAdminAuthModal() {
+      const modal = document.getElementById('adminAuthModal');
+      const statusText = document.getElementById('adminAuthStatusText');
+      const passGroup = document.getElementById('adminPasswordGroup');
+      const passInput = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminAuthError');
+      const logoutBtn = document.getElementById('adminLogoutBtn');
+      const submitBtn = document.getElementById('adminSubmitBtn');
+
+      errEl.classList.add('hidden');
+      passInput.value = '';
+
+      if (isAdminAuthenticated()) {
+        statusText.textContent = 'Sesión de administrador activa. Puedes editar la tasa BCV, actualizar el logotipo o cerrar sesión.';
+        passGroup.classList.add('hidden');
+        passInput.required = false;
+        logoutBtn.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+      } else {
+        statusText.textContent = 'Ingresa la contraseña de administración para editar la tasa BCV, gestionar el logotipo y copiar enlaces con tasa.';
+        passGroup.classList.remove('hidden');
+        passInput.required = true;
+        logoutBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (!isAdminAuthenticated()) {
+        setTimeout(() => passInput.focus(), 60);
+      }
+    }
+
+    function closeAdminAuthModal() {
+      const modal = document.getElementById('adminAuthModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitAdminPassword(event) {
+      event.preventDefault();
+      const input = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminAuthError');
+      const digest = await sha256Hex(input.value);
+
+      if (digest !== ADMIN_PASSWORD_SHA256) {
+        errEl.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
+      } catch (_) {}
+
+      if (window.location.search.includes('admin=')) {
+        history.replaceState({}, '', window.location.pathname);
+      }
+
+      errEl.classList.add('hidden');
+      closeAdminAuthModal();
+      syncAdminControls();
+      showToast('Modo administrador activado');
+    }
+
+    function logoutAdminMode() {
+      try {
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        localStorage.removeItem('capaco_admin');
+      } catch (_) {}
+      closeAdminAuthModal();
+      syncAdminControls();
+      showToast('Sesión de administrador cerrada');
+    }
+
+    function syncAdminControls() {
+      bindLogoUploader();
+      bindBcvInputs();
+      const toggleBtn = document.getElementById('adminToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = isAdminAuthenticated() ? 'Admin (activo)' : 'Admin';
+      }
+    }
+
+    // ---------------------------------------------------------
     // 1. LOGO CIRCULAR SVG FIEL AL EMBLEMA OFICIAL DE CAPACO
     // ---------------------------------------------------------
     const CAPACO_LOGO_SVG = `
       <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAPACO Sabores Amazónicos Pueblo Baré">
-        <!-- Fondo disco crema orgánico -->
         <circle cx="120" cy="120" r="118" fill="#F4F2E8"/>
         <circle cx="120" cy="120" r="112" fill="none" stroke="#EAE6D5" stroke-width="2"/>
-
-        <!-- Corona botánica: Hojas de palma izquierda -->
         <g stroke="#2A5B24" stroke-width="2.5" stroke-linecap="round">
           <path d="M58 145C42 120 38 88 55 58" fill="none"/>
           <path d="M52 130L28 124M49 116L22 108M48 102L24 91M50 88L29 75M53 74L38 60" stroke="#3E7D34" stroke-width="3"/>
           <path d="M58 145L36 144M55 156L40 162" stroke="#2A5B24" stroke-width="2.6"/>
         </g>
-
-        <!-- Hojas de monstera y selva arriba -->
         <path d="M98 46C106 24 134 22 146 42C154 56 138 72 118 68C102 64 94 56 98 46Z" fill="#3E7D34"/>
         <path d="M120 30V65M106 42L120 48M136 40L120 49" stroke="#2A5B24" stroke-width="1.8" stroke-linecap="round"/>
         <path d="M144 50C156 38 176 42 180 58C184 74 166 80 152 72Z" fill="#2A5B24"/>
         <path d="M68 58C76 38 96 36 102 52C106 64 90 76 76 70Z" fill="#5D9B3A"/>
-
-        <!-- Ramas doradas/ocre sutiles -->
         <path d="M84 44C76 34 72 28 70 22M152 46C162 34 168 28 172 24" stroke="#E0861B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-
-        <!-- Racimos de frutos amazónicos naranja -->
         <g fill="#E0861B" stroke="#B8640D" stroke-width="0.8">
           <circle cx="106" cy="70" r="6"/><circle cx="116" cy="68" r="5.5"/><circle cx="111" cy="78" r="5.8"/><circle cx="101" cy="78" r="5"/>
           <circle cx="136" cy="152" r="5.5"/><circle cx="146" cy="150" r="5.8"/><circle cx="142" cy="160" r="5.5"/><circle cx="152" cy="158" r="5"/>
         </g>
-
-        <!-- Hojas inferiores -->
         <path d="M68 158C62 176 82 190 100 176C106 168 94 152 68 158Z" fill="#3E7D34"/>
         <path d="M126 166C136 184 158 182 162 166C154 156 136 154 126 166Z" fill="#2A5B24"/>
-
-        <!-- Fruto marrón (Copoazú) -->
         <ellipse cx="112" cy="164" rx="22" ry="17" transform="rotate(-18 112 164)" fill="#7A441F"/>
         <ellipse cx="106" cy="158" rx="11" ry="6" transform="rotate(-18 106 158)" fill="#9E5E2E" opacity="0.45"/>
-
-        <!-- Mariposa azul turquesa posada sobre el copoazú -->
         <g transform="translate(88, 138) rotate(-22)">
           <ellipse cx="6" cy="6" rx="7" ry="5" fill="#167D9A"/>
           <ellipse cx="16" cy="6" rx="6" ry="4.5" fill="#29A8C7"/>
@@ -535,234 +690,176 @@
           <ellipse cx="15" cy="12" rx="4.5" ry="3.5" fill="#167D9A"/>
           <line x1="11" y1="2" x2="11" y2="16" stroke="#2B1F16" stroke-width="1.5" stroke-linecap="round"/>
         </g>
-
-        <!-- Guacamaya roja, amarilla y azul posada a la derecha -->
         <g>
-          <!-- Cola larga -->
           <path d="M174 148L148 214L159 208L180 150Z" fill="#C93225"/>
           <path d="M180 150L162 212L169 206L185 152Z" fill="#167D9A"/>
-          <!-- Cuerpo rojo -->
           <path d="M168 96C184 96 196 112 192 138C188 158 174 166 164 152C158 142 158 108 168 96Z" fill="#C93225"/>
-          <!-- Ala amarilla -->
           <path d="M164 120C174 116 184 120 185 130C178 134 168 134 162 128Z" fill="#EBB424"/>
-          <!-- Ala azul turquesa -->
           <path d="M162 128C174 130 186 132 184 148C174 152 164 148 160 138Z" fill="#167D9A"/>
-          <!-- Cabeza roja -->
           <circle cx="171" cy="88" r="14" fill="#C93225"/>
-          <!-- Cara crema -->
           <ellipse cx="164" cy="88" rx="7" ry="6" fill="#F4F2E8"/>
           <circle cx="163" cy="87" r="2" fill="#2B1F16"/>
-          <!-- Pico -->
           <path d="M158 86C150 86 148 93 153 98C156 96 159 94 160 90Z" fill="#E8DCC2" stroke="#4E2A14" stroke-width="0.9"/>
           <path d="M154 96C155 99 158 99 160 96Z" fill="#2B1F16"/>
         </g>
-
-        <!-- Tipografía Central 'CAPACO' (Marrón madera tallada) -->
         <rect x="44" y="92" width="124" height="44" rx="10" fill="#F4F2E8" opacity="0.88"/>
         <text x="106" y="122" text-anchor="middle" font-family="Cinzel, Playfair Display, serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="#4E2A14" stroke="#6F3F20" stroke-width="0.4">CAPACO</text>
-        <!-- Subtítulo -->
         <text x="106" y="135" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="6.4" letter-spacing="0.8" fill="#2A5B24">SABORES AMAZÓNICOS - PUEBLO BARÉ</text>
       </svg>
     `;
 
-    const CAPACO_LOGO_PNG = './assets/copaco1.png'; // Ajusta a la ruta real del PNG en el repo
-const CAPACO_LOGO_STORAGE_KEY = 'capaco_logo_override_v1';
+    const CAPACO_LOGO_PNG = './assets/copaco1.png';
+    const CAPACO_LOGO_STORAGE_KEY = 'capaco_logo_override_v1';
 
-function isLogoAdminMode() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('admin') === '1') {
-    try {
-      localStorage.setItem('capaco_admin', '1');
-    } catch (_) {}
-    return true;
-  }
-  try {
-    return localStorage.getItem('capaco_admin') === '1';
-  } catch (_) {
-    return false;
-  }
-}
+    function applyBrandLogoSrc(src) {
+      document.querySelectorAll('.capaco-logo-img').forEach(img => {
+        img.src = src;
+        img.classList.remove('hidden');
+      });
+      document.querySelectorAll('.capaco-logo-svg').forEach(div => {
+        div.classList.add('hidden');
+      });
+    }
 
-function applyBrandLogoSrc(src) {
-  document.querySelectorAll('.capaco-logo-img').forEach(img => {
-    img.src = src;
-    img.classList.remove('hidden');
-  });
-  document.querySelectorAll('.capaco-logo-svg').forEach(div => {
-    div.classList.add('hidden');
-  });
-}
-
-function injectBrandLogos() {
-  let savedLogo = '';
-  try {
-    savedLogo = localStorage.getItem(CAPACO_LOGO_STORAGE_KEY) || '';
-  } catch (_) {}
-
-  const activeSrc = savedLogo || CAPACO_LOGO_PNG;
-  if (activeSrc) {
-    applyBrandLogoSrc(activeSrc);
-    return;
-  }
-
-  document.querySelectorAll('.capaco-logo-svg').forEach(el => {
-    el.innerHTML = CAPACO_LOGO_SVG;
-  });
-}
-
-function bindLogoUploader() {
-  const input = document.getElementById('logoFileInput');
-  const trigger = input?.closest('label') || document.getElementById('logoUploadTrigger');
-  const admin = isLogoAdminMode();
-
-  if (!admin) {
-    trigger?.classList.add('hidden');
-    input?.classList.add('hidden');
-    return;
-  }
-
-  trigger?.classList.remove('hidden');
-  if (!input) return;
-
-  input.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const dataUrl = ev.target.result;
+    function injectBrandLogos() {
+      let savedLogo = '';
       try {
-        localStorage.setItem(CAPACO_LOGO_STORAGE_KEY, dataUrl);
+        savedLogo = localStorage.getItem(CAPACO_LOGO_STORAGE_KEY) || '';
       } catch (_) {}
-      applyBrandLogoSrc(dataUrl);
-      showToast('Logo oficial cargado correctamente');
-    };
-    reader.readAsDataURL(file);
-  });
-}
+
+      const activeSrc = savedLogo || CAPACO_LOGO_PNG;
+      if (activeSrc) {
+        applyBrandLogoSrc(activeSrc);
+        return;
+      }
+
+      document.querySelectorAll('.capaco-logo-svg').forEach(el => {
+        el.innerHTML = CAPACO_LOGO_SVG;
+      });
+    }
+
+    function resetCustomLogo() {
+      if (!isAdminAuthenticated()) return;
+      try {
+        localStorage.removeItem(CAPACO_LOGO_STORAGE_KEY);
+      } catch (_) {}
+      injectBrandLogos();
+      showToast('Logo restaurado al archivo oficial');
+    }
+
+    function bindLogoUploader() {
+      const controls = document.getElementById('logoAdminControls');
+      const input = document.getElementById('logoFileInput');
+      const admin = isAdminAuthenticated();
+
+      if (controls) {
+        controls.classList.toggle('hidden', !admin);
+      }
+      if (!admin || !input) return;
+
+      if (input.dataset.logoBound === '1') return;
+      input.dataset.logoBound = '1';
+
+      input.addEventListener('change', (e) => {
+        if (!isAdminAuthenticated()) return;
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          try {
+            localStorage.setItem(CAPACO_LOGO_STORAGE_KEY, dataUrl);
+          } catch (_) {}
+          applyBrandLogoSrc(dataUrl);
+          showToast('Logo oficial cargado correctamente');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     // ---------------------------------------------------------
     // 2. INGREDIENTES AMAZÓNICOS (10 FICHAS)
     // ---------------------------------------------------------
     const INGREDIENTS = [
       {
-        id: 'manoco',
-        name: 'Mañoco',
-        scientific: 'Manihot esculenta (fermentado y tostado)',
-        category: 'Bases y Harinas',
-        emoji: '🌾',
-        color: '#E0861B',
+        id: 'manoco', name: 'Mañoco', scientific: 'Manihot esculenta (fermentado y tostado)',
+        category: 'Bases y Harinas', emoji: '🌾', color: '#E0861B',
         short: 'Harina gruesa, dorada y crujiente de yuca amarga.',
         profile: { dulce: 15, acido: 35, picante: 0, aromatico: 75 },
         origin: 'Amazonas y Alto Orinoco, Pueblo Baré',
-        history: 'El mañoco es uno de los pilares alimenticios de los pueblos indígenas de la Amazonía venezolana. Se elabora rallando yuca amarga, prensándola en el sebucán, fermentándola ligeramente y tostándola en el budare hasta obtener granos crocantes y aromáticos que perduran por meses en la selva.'
+        history: 'El mañoco es uno de los pilares alimenticios de los pueblos indígenas de la Amazonía venezolana.'
       },
       {
-        id: 'catara',
-        name: 'Catara',
-        scientific: 'Salsa fermentada de yare + ají y/o bachaco',
-        category: 'Picantes y Salsas',
-        emoji: '🍯',
-        color: '#C93225',
+        id: 'catara', name: 'Catara', scientific: 'Salsa fermentada de yare + ají y/o bachaco',
+        category: 'Picantes y Salsas', emoji: '🍯', color: '#C93225',
         short: 'Salsa ancestral agridulce y picante de la yuca amarga.',
         profile: { dulce: 40, acido: 55, picante: 85, aromatico: 95 },
         origin: 'Pueblos Piaroa, Baré, Baniva y Yekwana',
-        history: 'Nace del yare, el jugo extraído al exprimir la yuca amarga. Cocido durante horas se transforma en un líquido espeso, dulce y seguro, que luego se infusiona con ajíes amazónicos y especias. En Capaco la equilibramos en versión agridulce.'
+        history: 'Nace del yare, el jugo extraído al exprimir la yuca amarga y equilibrado en versión agridulce.'
       },
       {
-        id: 'aji-murupi',
-        name: 'Ají Murupí',
-        scientific: 'Capsicum chinense (variedad amazónica)',
-        category: 'Picantes y Salsas',
-        emoji: '🌶️',
-        color: '#C93225',
+        id: 'aji-murupi', name: 'Ají Murupí', scientific: 'Capsicum chinense (variedad amazónica)',
+        category: 'Picantes y Salsas', emoji: '🌶️', color: '#C93225',
         short: 'Ají pequeño, perfumado y de picor vibrante.',
         profile: { dulce: 10, acido: 25, picante: 92, aromatico: 90 },
         origin: 'Cuenca del Orinoco y Amazonas',
-        history: 'Más que solo fuego, el ají murupí aporta un aroma floral y frutal inconfundible. Es el alma del tradicional Ajícero, el caldo ancestral con el que las comunidades celebran y reconfortan el cuerpo junto al río.'
+        history: 'Aporta un aroma floral y frutal inconfundible en el tradicional Ajícero.'
       },
       {
-        id: 'sarrapia',
-        name: 'Sarrapia',
-        scientific: 'Dipteryx odorata (Haba Tonka)',
-        category: 'Aromáticos y Especias',
-        emoji: '🫘',
-        color: '#4E2A14',
+        id: 'sarrapia', name: 'Sarrapia', scientific: 'Dipteryx odorata (Haba Tonka)',
+        category: 'Aromáticos y Especias', emoji: '🫘', color: '#4E2A14',
         short: 'Semilla aromática con notas de vainilla, almendra y tabaco.',
         profile: { dulce: 65, acido: 5, picante: 5, aromatico: 98 },
         origin: 'Caura, Orinoco y sur de Bolívar y Amazonas',
-        history: 'Considerada el "oro negro" aromático de la Guayana venezolana, la semilla de sarrapia se recolecta en los bosques del sur y se cura para liberar la cumarina natural. Su fragancia cálida conquista el café colado y el ponqué Dulce Río Negro.'
+        history: 'Fragancia cálida presente en el café colado y el ponqué Dulce Río Negro.'
       },
       {
-        id: 'manaca',
-        name: 'Manaca',
-        scientific: 'Euterpe oleracea / precatoria (Açaí)',
-        category: 'Frutos de la Selva',
-        emoji: '🫐',
-        color: '#167D9A',
+        id: 'manaca', name: 'Manaca', scientific: 'Euterpe oleracea / precatoria (Açaí)',
+        category: 'Frutos de la Selva', emoji: '🫐', color: '#167D9A',
         short: 'Fruto oscuro de palma amazónica, terroso y elegante.',
         profile: { dulce: 35, acido: 45, picante: 0, aromatico: 82 },
         origin: 'Selvas húmedas del Amazonas y Delta del Orinoco',
-        history: 'Pariente directo del açaí, la manaca crece en lo alto de las palmas junto a los ríos. En Capaco la transformamos en vinagre para ensaladas, vino artesanal, mermelada, jugo natural y el cóctel Pozo Azul.'
+        history: 'Pariente directo del açaí, usado en vinagre, vino artesanal, mermelada y cóctel Pozo Azul.'
       },
       {
-        id: 'copoazu',
-        name: 'Copoazú',
-        scientific: 'Theobroma grandiflorum',
-        category: 'Frutos de la Selva',
-        emoji: '🥥',
-        color: '#7A441F',
+        id: 'copoazu', name: 'Copoazú', scientific: 'Theobroma grandiflorum',
+        category: 'Frutos de la Selva', emoji: '🥥', color: '#7A441F',
         short: 'Pariente del cacao con pulpa cremosa, ácida y floral.',
         profile: { dulce: 52, acido: 78, picante: 0, aromatico: 88 },
         origin: 'Amazonía sudamericana y sur de Venezuela',
-        history: 'Del mismo género que el cacao y protagonista visual en nuestro logo oficial. Su pulpa blanca es sumamente aromática y aterciopelada, ideal para jugos, mermeladas y el cóctel Tobogán.'
+        history: 'Pulpa aromática y aterciopelada para jugos, mermeladas y el cóctel Tobogán.'
       },
       {
-        id: 'tupiro',
-        name: 'Tupiro',
-        scientific: 'Solanum sessiliflorum (Cocona)',
-        category: 'Frutos de la Selva',
-        emoji: '🍊',
-        color: '#E0861B',
+        id: 'tupiro', name: 'Tupiro', scientific: 'Solanum sessiliflorum (Cocona)',
+        category: 'Frutos de la Selva', emoji: '🍊', color: '#E0861B',
         short: 'Fruto amazónico refrescante de acidez cítrica y vibrante.',
         profile: { dulce: 30, acido: 88, picante: 0, aromatico: 76 },
         origin: 'Conucos indígenas del Amazonas venezolano',
-        history: 'De color dorado a rojizo cuando madura, el tupiro es un tesoro refrescante cultivado en los conucos familiares del sur. Su acidez limpia brilla en bebidas naturales, mermeladas y el cóctel Raudal.'
+        history: 'Acidez limpia para bebidas naturales, mermeladas y el cóctel Raudal.'
       },
       {
-        id: 'guayaba-araza',
-        name: 'Guayaba Arazá',
-        scientific: 'Eugenia stipitata',
-        category: 'Frutos de la Selva',
-        emoji: '🍐',
-        color: '#3E7D34',
+        id: 'guayaba-araza', name: 'Guayaba Arazá', scientific: 'Eugenia stipitata',
+        category: 'Frutos de la Selva', emoji: '🍐', color: '#3E7D34',
         short: 'Fruto intensamente perfumado, cítrico y aterciopelado.',
         profile: { dulce: 38, acido: 90, picante: 0, aromatico: 85 },
         origin: 'Selva húmeda tropical de la cuenca amazónica',
-        history: 'El arazá sorprende al primer encuentro con su perfume penetrante y color amarillo brillante. Su pulpa jugosa equilibra acidez intensa con notas frutales en jugos, mermeladas y el cóctel Orinoquía.'
+        history: 'Perfume penetrante y acidez equilibrada para jugos y el cóctel Orinoquía.'
       },
       {
-        id: 'casabe',
-        name: 'Casabe',
-        scientific: 'Manihot esculenta (torta horneada en budare)',
-        category: 'Bases y Harinas',
-        emoji: '🫓',
-        color: '#8C6239',
+        id: 'casabe', name: 'Casabe', scientific: 'Manihot esculenta (torta horneada en budare)',
+        category: 'Bases y Harinas', emoji: '🫓', color: '#8C6239',
         short: 'Pan ancestral plano y crocante de yuca amarga.',
         profile: { dulce: 10, acido: 15, picante: 0, aromatico: 40 },
         origin: 'Patrimonio culinario indígena de Venezuela',
-        history: 'Libre de gluten y elaborado únicamente con yuca amarga prensada y cocida al fuego en el budare, acompaña desde el Ajícero hasta la jalea de mango del postre Autana o gratinado con mantequilla de ajo y perejil.'
+        history: 'Libre de gluten, acompañante del Ajícero y la jalea de mango Autana.'
       },
       {
-        id: 'merey',
-        name: 'Merey',
-        scientific: 'Anacardium occidentale (Marañón)',
-        category: 'Frutos de la Selva',
-        emoji: '🥜',
-        color: '#E0861B',
+        id: 'merey', name: 'Merey', scientific: 'Anacardium occidentale (Marañón)',
+        category: 'Frutos de la Selva', emoji: '🥜', color: '#E0861B',
         short: 'Nuez cremosa y tostada emblemática del eje Orinoco.',
         profile: { dulce: 55, acido: 10, picante: 0, aromatico: 65 },
         origin: 'Sabanas y riberas del Orinoco',
-        history: 'La semilla del merey aporta textura crocante, dulzor delicado y untuosidad natural, creando un contraste extraordinario frente al palmito, la piña y el vinagre de manaca en nuestra Ensalada de la Casa.'
+        history: 'Textura crocante y dulzor delicado en nuestra Ensalada de la Casa.'
       }
     ];
 
@@ -770,215 +867,60 @@ function bindLogoUploader() {
     // 3. MENÚ COMPLETO DE CAPACO
     // ---------------------------------------------------------
     const SIDE_CHOICES = [
-      'Ensalada Cabeza de Gallo',
-      'Ensalada de la Casa',
-      'Ensalada de la Temporada',
-      'Tostones (3 und.)',
-      'Yuca frita',
-      'Yuca sancochada'
+      'Ensalada Cabeza de Gallo', 'Ensalada de la Casa', 'Ensalada de la Temporada',
+      'Tostones (3 und.)', 'Yuca frita', 'Yuca sancochada'
     ];
     const JAM_CHOICES = ['Manaca', 'Copoazú', 'Tupiro', 'Guayaba Arazá'];
 
     const MENU_ITEMS = [
-      // Entradas y antojitos
-      {
-        id: 'e1', num: 1, category: 'Entradas y antojitos', name: 'Lajas de Maipure',
-        description: 'Arepitas de maíz, chía y afrecho. Rellenas con piscillo de pescado, reina pepiada, carne mechada, queso o perico.',
-        price: 4.50, priceLabel: 'Desde $4.50',
-        variants: [{ label: '5 Lajas', price: 6.50 }, { label: '3 Lajas', price: 4.50 }],
-        options: [{ key: 'relleno', label: 'Elige tu relleno', type: 'radio', required: true, choices: ['Piscillo de pescado', 'Reina pepiada', 'Carne mechada', 'Queso', 'Perico'] }],
-        ingredients: []
-      },
-      {
-        id: 'e2', num: 2, category: 'Entradas y antojitos', name: 'Conuco',
-        description: 'Crujientes dedos de yuca, ñame y rodajas de apio — 6 de cada uno — acompañado con las 3 salsas de la casa: ajo y perejil, tártara amazónica y catara agridulce.',
-        price: 3.50, ingredients: ['catara']
-      },
-      {
-        id: 'e3', num: 3, category: 'Entradas y antojitos', name: 'Casabe gratinado',
-        description: 'Casabe crujiente gratinado con mantequilla de ajo y perejil.',
-        price: 3.00, ingredients: ['casabe']
-      },
-      {
-        id: 'e4', num: 4, category: 'Entradas y antojitos', name: 'Tequeños de Yuca',
-        description: '5 tequeños de yuca rellenos con queso de año madurado, acompañado con las 3 salsas de la casa: ajo con perejil, tártara amazónica y catara agridulce.',
-        price: 5.00, ingredients: ['catara']
-      },
-      {
-        id: 'e5', num: 5, category: 'Entradas y antojitos', name: 'Empanadas amazónicas',
-        description: 'Masa de maíz, mañoco, afrecho y chía, rellenas de queso de año madurado o piscillo de pescado.',
-        price: 1.50,
-        options: [{ key: 'relleno', label: 'Elige tu relleno', type: 'radio', required: true, choices: ['Queso de año madurado', 'Piscillo de pescado'] }],
-        ingredients: ['manoco']
-      },
-      // Principales
-      {
-        id: 'p1', num: 1, category: 'Principales', name: 'Ajícero',
-        description: 'Sopa aromática picante con todo el sabor del ají murupí, de pescado previamente asado en hoja de plátano o berenjena, acompañada con mañoco y casabe.',
-        price: 7.00,
-        options: [{ key: 'base', label: 'Elige la base', type: 'radio', required: true, choices: ['Pescado asado', 'Berenjena (vegetariana)'] }],
-        ingredients: ['aji-murupi', 'manoco', 'casabe']
-      },
-      {
-        id: 'p2', num: 2, category: 'Principales', name: 'Río Negro',
-        description: '200 gramos de jugoso solomo en salsa roja picante o no picante, asado en hoja de plátano, con 2 acompañantes de su elección.',
-        price: 10.00,
-        options: [
-          { key: 'salsa', label: 'Nivel de salsa', type: 'radio', required: true, choices: ['No picante', 'Picante'] },
-          { key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }
-        ],
-        ingredients: []
-      },
-      {
-        id: 'p3', num: 3, category: 'Principales', name: 'Atabapo',
-        description: '200 gramos de crujientes tiras de pollo rebozadas en harina de mañoco, con 2 acompañantes de su elección.',
-        price: 9.00,
-        options: [{ key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }],
-        ingredients: ['manoco']
-      },
-      {
-        id: 'p4', num: 4, category: 'Principales', name: 'Orinoco',
-        description: '200 gramos de jugoso y fresco pescado asado en hoja de plátano o frito, con 2 acompañantes de su elección.',
-        price: 9.00,
-        options: [
-          { key: 'coccion', label: 'Preparación del pescado', type: 'radio', required: true, choices: ['Asado en hoja de plátano', 'Frito'] },
-          { key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }
-        ],
-        ingredients: []
-      },
-      // Acompañantes
-      {
-        id: 'a1', num: 1, category: 'Acompañantes', name: 'Ensalada Cabeza de Gallo',
-        description: 'Deliciosa ensalada de mañoco hidratado, acompañado con perejil, cilantro, ají, tomate y cebolla finamente picados.',
-        price: 5.00, priceLabel: 'Ración: $5.00', ingredients: ['manoco']
-      },
-      {
-        id: 'a2', num: 2, category: 'Acompañantes', name: 'Ensalada de la Casa',
-        description: 'Palmito, piña, cebolla blanca, cebolla morada y trozos de merey, aderezada con vinagre de manaca, aceite de oliva, sal de limón y pimienta fresca.',
-        price: 5.00, priceLabel: 'Ración: $5.00', ingredients: ['merey', 'manaca']
-      },
-      {
-        id: 'a3', num: 3, category: 'Acompañantes', name: 'Ensalada de la Temporada',
-        description: 'Mango o aguacate, tomate, cebolla y perejil, aderezada con vinagre de manaca, aceite de oliva, sal de limón y pimienta fresca.',
-        price: 5.00, priceLabel: 'Ración: $5.00',
-        options: [{ key: 'fruta', label: 'Fruta principal', type: 'radio', required: true, choices: ['Mango', 'Aguacate'] }],
-        ingredients: ['manaca']
-      },
-      {
-        id: 'a4', num: 4, category: 'Acompañantes', name: 'Tostón',
-        description: 'Tostones crujientes y frescos. 3 tostones con plato principal, 6 tostones en ración individual con las salsas de la casa.',
-        price: 4.00, priceLabel: 'Ración: $4.00', ingredients: ['catara']
-      },
-      {
-        id: 'a5', num: 5, category: 'Acompañantes', name: 'Yuca',
-        description: 'Frita crujiente o sancochada jugosa y suave.',
-        price: 4.00, priceLabel: 'Ración: $4.00',
-        options: [{ key: 'prep', label: 'Preparación', type: 'radio', required: true, choices: ['Frita crujiente', 'Sancochada jugosa'] }],
-        ingredients: []
-      },
-      // Postres
-      {
-        id: 'd1', num: 1, category: 'Postres', name: 'Dulce Río Negro',
-        description: 'Delicioso ponqué casero con el aroma y profundidad de la Sarrapia, relleno de la mermelada de su preferencia.',
-        price: 4.00,
-        options: [{ key: 'mermelada', label: 'Elige la mermelada', type: 'radio', required: true, choices: JAM_CHOICES }],
-        ingredients: ['sarrapia', 'manaca', 'copoazu', 'tupiro', 'guayaba-araza']
-      },
-      {
-        id: 'd2', num: 2, category: 'Postres', name: 'Amazonas',
-        description: 'Exquisita torta de yuca y queso, libre de gluten, el perfecto equilibrio entre dulce y salado.',
-        price: 4.00, ingredients: []
-      },
-      {
-        id: 'd3', num: 3, category: 'Postres', name: 'Autana',
-        description: 'Jalea de mango con trocitos de queso y casabe para combinar a tu gusto.',
-        price: 4.00, ingredients: ['casabe']
-      },
-      {
-        id: 'd4', num: 4, category: 'Postres', name: 'Yogur griego',
-        description: 'Fresco y natural. 250 g de yogur con granola de mañoco, miel y pasas. Con o sin mermelada.',
-        price: 4.00,
-        options: [{ key: 'mermelada', label: '¿Deseas agregar mermelada?', type: 'radio', required: true, choices: ['Sin mermelada', ...JAM_CHOICES] }],
-        ingredients: ['manoco', 'manaca', 'copoazu', 'tupiro', 'guayaba-araza']
-      },
-      // Bebidas
-      {
-        id: 'b1', num: 1, category: 'Bebidas', name: 'Café colado con Sarrapia',
-        description: 'Café colado con el aroma y la profundidad de la Sarrapia (semilla aromática del sur del país).',
-        price: 0.80, ingredients: ['sarrapia']
-      },
-      {
-        id: 'b2', num: 2, category: 'Bebidas', name: 'Jugos Naturales Amazónicos',
-        description: 'Frutos de nuestra selva amazónica — 250 ml.',
-        price: 2.00,
-        options: [{ key: 'sabor', label: 'Elige tu fruto', type: 'radio', required: true, choices: ['Copoazú', 'Piña', 'Manaca', 'Tupiro', 'Guayaba Arazá'] }],
-        ingredients: ['copoazu', 'manaca', 'tupiro', 'guayaba-araza']
-      },
-      {
-        id: 'b3', num: 3, category: 'Bebidas', name: 'Papelón con limón',
-        description: '250 ml — refrescante e intenso.',
-        price: 1.00, ingredients: []
-      },
-      {
-        id: 'b4', num: 4, category: 'Bebidas', name: 'Agua Mineral',
-        description: '355 ml.',
-        price: 1.00, ingredients: []
-      },
-      {
-        id: 'b5', num: 5, category: 'Bebidas', name: 'Cerveza',
-        description: 'Tobo de 12; ½ tobo o individual. (Consultar precio con tu mesonero).',
-        price: null, priceLabel: 'Consultar precio',
-        options: [{ key: 'formato', label: 'Presentación', type: 'radio', required: true, choices: ['Tobo de 12', '½ Tobo (6)', 'Individual'] }],
-        ingredients: []
-      },
-      {
-        id: 'b6', num: 6, category: 'Bebidas', name: 'Vino de Manaca',
-        description: 'Exquisito licor de manaca en fórmula de vino.',
-        price: 2.00, priceLabel: 'Vaso $2.00 | Botella $12.00',
-        variants: [{ label: 'Vaso', price: 2.00 }, { label: 'Botella', price: 12.00 }],
-        ingredients: ['manaca']
-      },
-      {
-        id: 'b7', num: 7, category: 'Bebidas', name: 'Cócteles Amazónicos (250 ml)',
-        description: 'A base de Cocuy o Ron Blanco, con frutos amazónicos de la temporada: Pozo azul (Manaca), Raudal (Tupiro), Tobogán (Copoazú), Orinoquía (Guayaba Arazá).',
-        price: 2.50,
-        options: [
-          { key: 'destilado', label: 'Base alcohólica', type: 'radio', required: true, choices: ['Cocuy', 'Ron Blanco'] },
-          { key: 'coctel', label: 'Elige tu cóctel', type: 'radio', required: true, choices: ['Pozo azul (Manaca)', 'Raudal (Tupiro)', 'Tobogán (Copoazú)', 'Orinoquía (Guayaba Arazá)'] }
-        ],
-        ingredients: ['manaca', 'tupiro', 'copoazu', 'guayaba-araza']
-      }
+      { id: 'e1', num: 1, category: 'Entradas y antojitos', name: 'Lajas de Maipure', description: 'Arepitas de maíz, chía y afrecho. Rellenas con piscillo de pescado, reina pepiada, carne mechada, queso o perico.', price: 4.50, priceLabel: 'Desde $4.50', variants: [{ label: '5 Lajas', price: 6.50 }, { label: '3 Lajas', price: 4.50 }], options: [{ key: 'relleno', label: 'Elige tu relleno', type: 'radio', required: true, choices: ['Piscillo de pescado', 'Reina pepiada', 'Carne mechada', 'Queso', 'Perico'] }], ingredients: [] },
+      { id: 'e2', num: 2, category: 'Entradas y antojitos', name: 'Conuco', description: 'Crujientes dedos de yuca, ñame y rodajas de apio — 6 de cada uno — acompañado con las 3 salsas de la casa.', price: 3.50, ingredients: ['catara'] },
+      { id: 'e3', num: 3, category: 'Entradas y antojitos', name: 'Casabe gratinado', description: 'Casabe crujiente gratinado con mantequilla de ajo y perejil.', price: 3.00, ingredients: ['casabe'] },
+      { id: 'e4', num: 4, category: 'Entradas y antojitos', name: 'Tequeños de Yuca', description: '5 tequeños de yuca rellenos con queso de año madurado, acompañado con las 3 salsas de la casa.', price: 5.00, ingredients: ['catara'] },
+      { id: 'e5', num: 5, category: 'Entradas y antojitos', name: 'Empanadas amazónicas', description: 'Masa de maíz, mañoco, afrecho y chía, rellenas de queso de año madurado o piscillo de pescado.', price: 1.50, options: [{ key: 'relleno', label: 'Elige tu relleno', type: 'radio', required: true, choices: ['Queso de año madurado', 'Piscillo de pescado'] }], ingredients: ['manoco'] },
+      { id: 'p1', num: 1, category: 'Principales', name: 'Ajícero', description: 'Sopa aromática picante con ají murupí, de pescado asado o berenjena, con mañoco y casabe.', price: 7.00, options: [{ key: 'base', label: 'Elige la base', type: 'radio', required: true, choices: ['Pescado asado', 'Berenjena (vegetariana)'] }], ingredients: ['aji-murupi', 'manoco', 'casabe'] },
+      { id: 'p2', num: 2, category: 'Principales', name: 'Río Negro', description: '200 g de solomo en salsa roja asado en hoja de plátano, con 2 acompañantes.', price: 10.00, options: [{ key: 'salsa', label: 'Nivel de salsa', type: 'radio', required: true, choices: ['No picante', 'Picante'] }, { key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }], ingredients: [] },
+      { id: 'p3', num: 3, category: 'Principales', name: 'Atabapo', description: '200 g de tiras de pollo rebozadas en harina de mañoco, con 2 acompañantes.', price: 9.00, options: [{ key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }], ingredients: ['manoco'] },
+      { id: 'p4', num: 4, category: 'Principales', name: 'Orinoco', description: '200 g de pescado asado en hoja de plátano o frito, con 2 acompañantes.', price: 9.00, options: [{ key: 'coccion', label: 'Preparación del pescado', type: 'radio', required: true, choices: ['Asado en hoja de plátano', 'Frito'] }, { key: 'acomp', label: 'Elige 2 acompañantes', type: 'multi', max: 2, required: true, choices: SIDE_CHOICES }], ingredients: [] },
+      { id: 'a1', num: 1, category: 'Acompañantes', name: 'Ensalada Cabeza de Gallo', description: 'Ensalada de mañoco hidratado con perejil, cilantro, ají, tomate y cebolla.', price: 5.00, priceLabel: 'Ración: $5.00', ingredients: ['manoco'] },
+      { id: 'a2', num: 2, category: 'Acompañantes', name: 'Ensalada de la Casa', description: 'Palmito, piña, cebollas y merey con vinagre de manaca.', price: 5.00, priceLabel: 'Ración: $5.00', ingredients: ['merey', 'manaca'] },
+      { id: 'a3', num: 3, category: 'Acompañantes', name: 'Ensalada de la Temporada', description: 'Mango o aguacate con vinagre de manaca.', price: 5.00, priceLabel: 'Ración: $5.00', options: [{ key: 'fruta', label: 'Fruta principal', type: 'radio', required: true, choices: ['Mango', 'Aguacate'] }], ingredients: ['manaca'] },
+      { id: 'a4', num: 4, category: 'Acompañantes', name: 'Tostón', description: 'Tostones crujientes con salsas de la casa.', price: 4.00, priceLabel: 'Ración: $4.00', ingredients: ['catara'] },
+      { id: 'a5', num: 5, category: 'Acompañantes', name: 'Yuca', description: 'Frita crujiente o sancochada jugosa.', price: 4.00, priceLabel: 'Ración: $4.00', options: [{ key: 'prep', label: 'Preparación', type: 'radio', required: true, choices: ['Frita crujiente', 'Sancochada jugosa'] }], ingredients: [] },
+      { id: 'd1', num: 1, category: 'Postres', name: 'Dulce Río Negro', description: 'Ponqué casero de Sarrapia con mermelada a elección.', price: 4.00, options: [{ key: 'mermelada', label: 'Elige la mermelada', type: 'radio', required: true, choices: JAM_CHOICES }], ingredients: ['sarrapia', 'manaca', 'copoazu', 'tupiro', 'guayaba-araza'] },
+      { id: 'd2', num: 2, category: 'Postres', name: 'Amazonas', description: 'Torta de yuca y queso, libre de gluten.', price: 4.00, ingredients: [] },
+      { id: 'd3', num: 3, category: 'Postres', name: 'Autana', description: 'Jalea de mango con queso y casabe.', price: 4.00, ingredients: ['casabe'] },
+      { id: 'd4', num: 4, category: 'Postres', name: 'Yogur griego', description: '250 g de yogur con granola de mañoco, miel y pasas.', price: 4.00, options: [{ key: 'mermelada', label: '¿Deseas agregar mermelada?', type: 'radio', required: true, choices: ['Sin mermelada', ...JAM_CHOICES] }], ingredients: ['manoco', 'manaca', 'copoazu', 'tupiro', 'guayaba-araza'] },
+      { id: 'b1', num: 1, category: 'Bebidas', name: 'Café colado con Sarrapia', description: 'Café colado aromatizado con Sarrapia.', price: 0.80, ingredients: ['sarrapia'] },
+      { id: 'b2', num: 2, category: 'Bebidas', name: 'Jugos Naturales Amazónicos', description: 'Frutos amazónicos — 250 ml.', price: 2.00, options: [{ key: 'sabor', label: 'Elige tu fruto', type: 'radio', required: true, choices: ['Copoazú', 'Piña', 'Manaca', 'Tupiro', 'Guayaba Arazá'] }], ingredients: ['copoazu', 'manaca', 'tupiro', 'guayaba-araza'] },
+      { id: 'b3', num: 3, category: 'Bebidas', name: 'Papelón con limón', description: '250 ml.', price: 1.00, ingredients: [] },
+      { id: 'b4', num: 4, category: 'Bebidas', name: 'Agua Mineral', description: '355 ml.', price: 1.00, ingredients: [] },
+      { id: 'b5', num: 5, category: 'Bebidas', name: 'Cerveza', description: 'Tobo de 12; ½ tobo o individual.', price: null, priceLabel: 'Consultar precio', options: [{ key: 'formato', label: 'Presentación', type: 'radio', required: true, choices: ['Tobo de 12', '½ Tobo (6)', 'Individual'] }], ingredients: [] },
+      { id: 'b6', num: 6, category: 'Bebidas', name: 'Vino de Manaca', description: 'Licor de manaca en fórmula de vino.', price: 2.00, priceLabel: 'Vaso $2.00 | Botella $12.00', variants: [{ label: 'Vaso', price: 2.00 }, { label: 'Botella', price: 12.00 }], ingredients: ['manaca'] },
+      { id: 'b7', num: 7, category: 'Bebidas', name: 'Cócteles Amazónicos (250 ml)', description: 'Cocuy o Ron Blanco con frutos amazónicos.', price: 2.50, options: [{ key: 'destilado', label: 'Base alcohólica', type: 'radio', required: true, choices: ['Cocuy', 'Ron Blanco'] }, { key: 'coctel', label: 'Elige tu cóctel', type: 'radio', required: true, choices: ['Pozo azul (Manaca)', 'Raudal (Tupiro)', 'Tobogán (Copoazú)', 'Orinoquía (Guayaba Arazá)'] }], ingredients: ['manaca', 'tupiro', 'copoazu', 'guayaba-araza'] }
     ];
 
     // ---------------------------------------------------------
     // 4. ORIGEN Y TERRITORIO (PUEBLO BARÉ)
     // ---------------------------------------------------------
     const TERRITORIES = [
-      { id: 'maipure', name: 'Maipure', type: 'Raudal del Orinoco', dish: 'Lajas de Maipure', dishId: 'e1', desc: 'Los antiguos raudales de Maipure en el Alto Orinoco inspiran nuestras arepitas de maíz, chía y afrecho: energía noble y llena de identidad para comenzar la experiencia.' },
-      { id: 'rio-negro', name: 'Río Negro', type: 'Río de aguas oscuras', dish: 'Río Negro & Dulce Río Negro', dishId: 'p2', desc: 'Territorio ancestral vinculado al Pueblo Baré. Da nombre a nuestro solomo en salsa roja asado en hoja de plátano y al ponqué casero de sarrapia.' },
-      { id: 'atabapo', name: 'Atabapo', type: 'Río fronterizo color ámbar', dish: 'Atabapo', dishId: 'p3', desc: 'Inspirado en la confluencia de aguas claras y oscuras de San Fernando de Atabapo, celebra la textura dorada y crujiente de la harina de mañoco.' },
-      { id: 'orinoco', name: 'Orinoco', type: 'El gran río padre', dish: 'Orinoco & Cóctel Orinoquía', dishId: 'p4', desc: 'Columna vertebral del sur venezolano. Rinde tributo al pescado fresco asado en hoja de plátano y al perfume cítrico de la guayaba arazá.' },
-      { id: 'autana', name: 'Autana', type: 'Tepuy sagrado', dish: 'Autana (Postre)', dishId: 'd3', desc: 'Conocido como el "árbol de la vida", el Cerro Autana inspira un postre honesto y memorable: jalea de mango, queso y casabe.' },
-      { id: 'pozo-azul', name: 'Pozo Azul', type: 'Balneario cristalino', dish: 'Cóctel Pozo azul (Manaca)', dishId: 'b7', desc: 'Sus aguas frescas y profundas evocan el fruto antioxidante de la palma de manaca combinado con cocuy o ron blanco.' },
-      { id: 'raudal', name: 'Raudal', type: 'Rápidos del Orinoco', dish: 'Cóctel Raudal (Tupiro)', dishId: 'b7', desc: 'La fuerza chispeante de los raudales encuentra su reflejo en la acidez vibrante y refrescante del tupiro.' },
-      { id: 'tobogan', name: 'Tobogán de la Selva', type: 'Roca natural de agua', dish: 'Cóctel Tobogán (Copoazú)', dishId: 'b7', desc: 'Alegre, cremoso y tropical: la pulpa aterciopelada del copoazú captura la frescura de la selva.' }
+      { id: 'maipure', name: 'Maipure', type: 'Raudal del Orinoco', dish: 'Lajas de Maipure', dishId: 'e1', desc: 'Los antiguos raudales de Maipure inspiran nuestras arepitas de maíz, chía y afrecho.' },
+      { id: 'rio-negro', name: 'Río Negro', type: 'Río de aguas oscuras', dish: 'Río Negro & Dulce Río Negro', dishId: 'p2', desc: 'Territorio ancestral vinculado al Pueblo Baré.' },
+      { id: 'atabapo', name: 'Atabapo', type: 'Río fronterizo color ámbar', dish: 'Atabapo', dishId: 'p3', desc: 'Celebra la textura dorada de la harina de mañoco.' },
+      { id: 'orinoco', name: 'Orinoco', type: 'El gran río padre', dish: 'Orinoco & Cóctel Orinoquía', dishId: 'p4', desc: 'Pescado fresco asado en hoja de plátano y guayaba arazá.' },
+      { id: 'autana', name: 'Autana', type: 'Tepuy sagrado', dish: 'Autana (Postre)', dishId: 'd3', desc: 'Jalea de mango, queso y casabe.' },
+      { id: 'pozo-azul', name: 'Pozo Azul', type: 'Balneario cristalino', dish: 'Cóctel Pozo azul (Manaca)', dishId: 'b7', desc: 'Manaca combinada con cocuy o ron blanco.' },
+      { id: 'raudal', name: 'Raudal', type: 'Rápidos del Orinoco', dish: 'Cóctel Raudal (Tupiro)', dishId: 'b7', desc: 'Acidez vibrante del tupiro.' },
+      { id: 'tobogan', name: 'Tobogán de la Selva', type: 'Roca natural de agua', dish: 'Cóctel Tobogán (Copoazú)', dishId: 'b7', desc: 'Pulpa aterciopelada del copoazú.' }
     ];
 
     // ---------------------------------------------------------
     // 5. ESTADO Y UTILIDADES
     // ---------------------------------------------------------
     let state = {
-      view: 'menu',
-      bcvRate: 60.50,
-      menuCategory: 'Todos',
-      menuSearch: '',
-      encyclopediaCategory: 'Todos',
-      selectedTerritory: 'maipure',
-      cart: [],
-      modalDish: null,
-      modalVariantIdx: 0,
-      modalSelections: {},
-      modalQty: 1
+      view: 'menu', bcvRate: 60.50, menuCategory: 'Todos', menuSearch: '',
+      encyclopediaCategory: 'Todos', selectedTerritory: 'maipure', cart: [],
+      modalDish: null, modalVariantIdx: 0, modalSelections: {}, modalQty: 1
     };
 
     const MENU_CATEGORIES = ['Todos', 'Entradas y antojitos', 'Principales', 'Acompañantes', 'Postres', 'Bebidas'];
@@ -1000,7 +942,6 @@ function bindLogoUploader() {
       ['menu', 'enciclopedia', 'territorio'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewName);
       });
-
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.nav === viewName;
         btn.className = `nav-btn shrink-0 px-3.5 md:px-4 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-all ${
@@ -1011,12 +952,13 @@ function bindLogoUploader() {
     }
 
     const BCV_STORAGE_KEY = 'capaco_bcv_config_v1';
+    const BCV_REMOTE_JSON_URL = 'https://raw.githubusercontent.com/Atahualpa680/capaco-menu/main/config/bcv.json';
 
-    function loadSavedBcvConfig() {
+    async function loadSavedBcvConfig() {
       const params = new URLSearchParams(window.location.search);
       const urlRate = parseFloat(params.get('bcv'));
       if (!Number.isNaN(urlRate) && urlRate > 0) {
-        applyBcvRate(urlRate, new Date().toISOString(), true);
+        applyBcvRate(urlRate, new Date().toISOString(), isAdminAuthenticated());
         history.replaceState({}, '', window.location.pathname);
         return;
       }
@@ -1033,6 +975,17 @@ function bindLogoUploader() {
       } catch (_) {}
 
       applyBcvRate(state.bcvRate, null, false);
+
+      try {
+        const res = await fetch(`${BCV_REMOTE_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const remoteRate = parseFloat(String(data?.rate ?? '').replace(',', '.'));
+          if (Number.isFinite(remoteRate) && remoteRate > 0) {
+            applyBcvRate(remoteRate, data.updatedAt || new Date().toISOString(), false);
+          }
+        }
+      } catch (_) {}
     }
 
     function applyBcvRate(rate, updatedAt = new Date().toISOString(), persist = true) {
@@ -1057,7 +1010,7 @@ function bindLogoUploader() {
         stampEl.textContent = `Actualizada: ${formatted}`;
       }
 
-      if (persist) {
+      if (persist && isAdminAuthenticated()) {
         try {
           localStorage.setItem(BCV_STORAGE_KEY, JSON.stringify({ rate: parsed, updatedAt }));
         } catch (_) {}
@@ -1069,47 +1022,52 @@ function bindLogoUploader() {
     }
 
     function bindBcvInputs() {
-  const admin = typeof isLogoAdminMode === 'function' ? isLogoAdminMode() : false;
-  const topInput = document.getElementById('bcvRateTop');
-  const heroInput = document.getElementById('bcvRateHero');
-  const copyBtn = document.getElementById('copyRateLinkBtn');
-  const badge = document.getElementById('bcvModeBadge');
-if (badge) {
-  badge.textContent = admin ? 'Editable' : 'Solo lectura';
-  badge.classList.remove('hidden');
-}
+      const admin = isAdminAuthenticated();
+      const topInput = document.getElementById('bcvRateTop');
+      const heroInput = document.getElementById('bcvRateHero');
+      const copyBtn = document.getElementById('copyRateLinkBtn');
+      const badge = document.getElementById('bcvModeBadge');
 
-  [topInput, heroInput].forEach((input) => {
-    if (!input) return;
-    input.readOnly = !admin;
-    input.disabled = false;
-    input.classList.toggle('cursor-not-allowed', !admin);
-    input.classList.toggle('opacity-80', !admin);
-  });
+      // El cliente nunca ve "Solo lectura" ni "Editable"
+      if (badge) {
+        badge.classList.toggle('hidden', !admin);
+        if (admin) badge.textContent = 'Admin · Editable';
+      }
 
-  if (copyBtn) {
-    copyBtn.classList.toggle('hidden', !admin);
-  }
+      [topInput, heroInput].forEach((input) => {
+        if (!input) return;
+        input.readOnly = !admin;
+        input.disabled = false;
+        input.classList.toggle('cursor-not-allowed', !admin);
+        input.classList.toggle('opacity-80', !admin);
+      });
 
-  if (!admin) return;
+      if (copyBtn) {
+        copyBtn.classList.toggle('hidden', !admin);
+      }
 
-  const syncFromInput = (e) => {
-    const raw = String(e.target.value ?? '').replace(',', '.').trim();
-    const parsed = parseFloat(raw);
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    applyBcvRate(parsed, new Date().toISOString(), true);
-  };
+      if (!admin) return;
 
-  [topInput, heroInput].forEach((input) => {
-    if (!input || input.dataset.bcvBound === '1') return;
-    input.dataset.bcvBound = '1';
-    input.addEventListener('change', syncFromInput);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') syncFromInput(e);
-    });
-  });
-}
+      const syncFromInput = (e) => {
+        if (!isAdminAuthenticated()) return;
+        const raw = String(e.target.value ?? '').replace(',', '.').trim();
+        const parsed = parseFloat(raw);
+        if (!Number.isFinite(parsed) || parsed <= 0) return;
+        applyBcvRate(parsed, new Date().toISOString(), true);
+      };
+
+      [topInput, heroInput].forEach((input) => {
+        if (!input || input.dataset.bcvBound === '1') return;
+        input.dataset.bcvBound = '1';
+        input.addEventListener('change', syncFromInput);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') syncFromInput(e);
+        });
+      });
+    }
+
     async function copyBcvShareLink() {
+      if (!isAdminAuthenticated()) return;
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const shareUrl = `${baseUrl}?bcv=${encodeURIComponent(state.bcvRate.toFixed(2))}`;
       try {
@@ -1125,36 +1083,18 @@ if (badge) {
         showToast(`Enlace copiado con tasa ${state.bcvRate.toFixed(2)} Bs/$`);
       }
     }
+
     // ---------------------------------------------------------
     // 7. RENDER MENÚ
     // ---------------------------------------------------------
     function renderMenuCategories() {
       document.getElementById('menuCategoryTabs').innerHTML = MENU_CATEGORIES.map(cat => {
         const active = state.menuCategory === cat;
-        return `
-          <button onclick="setMenuCategory('${cat}')"
-            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
-              active ? 'bg-selva text-white border-selva shadow-sm' : 'bg-pergamino/80 text-madera border-madera/15 hover:bg-pergaminoDark'
-            }">
-            ${cat}
-          </button>
-        `;
+        return `<button onclick="setMenuCategory('${cat}')" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${active ? 'bg-selva text-white border-selva shadow-sm' : 'bg-pergamino/80 text-madera border-madera/15 hover:bg-pergaminoDark'}">${cat}</button>`;
       }).join('');
     }
-
-    function setMenuCategory(cat) {
-      state.menuCategory = cat;
-      renderMenuCategories();
-      renderMenu();
-    }
-
-    function resetMenuFilters() {
-      state.menuCategory = 'Todos';
-      state.menuSearch = '';
-      document.getElementById('menuSearchInput').value = '';
-      renderMenuCategories();
-      renderMenu();
-    }
+    function setMenuCategory(cat) { state.menuCategory = cat; renderMenuCategories(); renderMenu(); }
+    function resetMenuFilters() { state.menuCategory = 'Todos'; state.menuSearch = ''; document.getElementById('menuSearchInput').value = ''; renderMenuCategories(); renderMenu(); }
 
     function renderMenu() {
       const grid = document.getElementById('menuGrid');
@@ -1182,12 +1122,7 @@ if (badge) {
         const badges = (item.ingredients || []).map(id => {
           const ing = getIngredientById(id);
           if (!ing) return '';
-          return `
-            <button onclick="openIngredientModal('${ing.id}')"
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pergaminoDark text-madera border border-madera/15 hover:bg-fruto hover:text-white hover:border-fruto transition-all">
-              <span>${ing.emoji}</span><span>${ing.name}</span>
-            </button>
-          `;
+          return `<button onclick="openIngredientModal('${ing.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pergaminoDark text-madera border border-madera/15 hover:bg-fruto hover:text-white hover:border-fruto transition-all"><span>${ing.emoji}</span><span>${ing.name}</span></button>`;
         }).join('');
 
         const mainPriceUsd = item.priceLabel || formatUsd(item.price);
@@ -1199,9 +1134,7 @@ if (badge) {
               <div class="flex items-start justify-between gap-3 mb-2">
                 <div>
                   <span class="text-[10px] font-extrabold uppercase tracking-widest text-selva">${item.category}</span>
-                  <h3 class="font-display text-lg sm:text-xl font-bold text-madera leading-snug group-hover:text-guacamaya transition">
-                    <span class="text-fruto mr-1">${item.num}.</span>${item.name}
-                  </h3>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-madera leading-snug group-hover:text-guacamaya transition"><span class="text-fruto mr-1">${item.num}.</span>${item.name}</h3>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-base sm:text-lg font-extrabold text-madera">${mainPriceUsd}</div>
@@ -1211,12 +1144,9 @@ if (badge) {
               <p class="text-sm text-madera/80 leading-relaxed mb-3.5">${item.description}</p>
               ${badges ? `<div class="flex flex-wrap gap-1.5 mb-4">${badges}</div>` : ''}
             </div>
-
             <div class="pt-3 border-t border-madera/10 flex items-center justify-between gap-2">
               <span class="text-[11px] text-madera/60 font-semibold">${item.variants ? 'Varias presentaciones' : (item.options ? 'Personalizable' : 'Listo para pedir')}</span>
-              <button onclick="openDishModal('${item.id}')" class="btn-guacamaya text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm">
-                ${item.options || item.variants ? 'Elegir y agregar' : '+ Agregar'}
-              </button>
+              <button onclick="openDishModal('${item.id}')" class="btn-guacamaya text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm">${item.options || item.variants ? 'Elegir y agregar' : '+ Agregar'}</button>
             </div>
           </article>
         `;
@@ -1250,89 +1180,32 @@ if (badge) {
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
-
     function closeDishModal() {
       const modal = document.getElementById('dishModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       state.modalDish = null;
     }
-
     function renderModalOptions() {
       const container = document.getElementById('dishModalOptions');
       const dish = state.modalDish;
       if (!dish) return;
       let html = '';
-
       if (dish.variants) {
-        html += `
-          <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-madera mb-2">Presentación</p>
-            <div class="grid grid-cols-2 gap-2">
-              ${dish.variants.map((v, idx) => `
-                <button type="button" onclick="selectModalVariant(${idx})"
-                  class="px-3.5 py-2.5 rounded-xl border text-left transition-all ${
-                    state.modalVariantIdx === idx ? 'bg-madera text-pergamino border-madera shadow-sm' : 'bg-white text-madera border-madera/20 hover:bg-pergaminoDark'
-                  }">
-                  <div class="text-sm font-bold">${v.label}</div>
-                  <div class="text-xs opacity-85">${formatUsd(v.price)} · ${formatBs(v.price)}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
+        html += `<div><p class="text-xs font-extrabold uppercase tracking-wider text-madera mb-2">Presentación</p><div class="grid grid-cols-2 gap-2">${dish.variants.map((v, idx) => `<button type="button" onclick="selectModalVariant(${idx})" class="px-3.5 py-2.5 rounded-xl border text-left transition-all ${state.modalVariantIdx === idx ? 'bg-madera text-pergamino border-madera shadow-sm' : 'bg-white text-madera border-madera/20 hover:bg-pergaminoDark'}"><div class="text-sm font-bold">${v.label}</div><div class="text-xs opacity-85">${formatUsd(v.price)} · ${formatBs(v.price)}</div></button>`).join('')}</div></div>`;
       }
-
       if (dish.options) {
         dish.options.forEach(opt => {
           if (opt.type === 'radio') {
-            html += `
-              <div>
-                <p class="text-xs font-extrabold uppercase tracking-wider text-madera mb-2">${opt.label}</p>
-                <div class="flex flex-wrap gap-2">
-                  ${opt.choices.map(choice => {
-                    const active = state.modalSelections[opt.key] === choice;
-                    return `
-                      <button type="button" onclick="selectModalRadio('${opt.key}', '${choice.replace(/'/g, "\\'")}')"
-                        class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${
-                          active ? 'bg-selva text-white border-selva' : 'bg-white text-madera border-madera/20 hover:border-selva'
-                        }">
-                        ${choice}
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
+            html += `<div><p class="text-xs font-extrabold uppercase tracking-wider text-madera mb-2">${opt.label}</p><div class="flex flex-wrap gap-2">${opt.choices.map(choice => `<button type="button" onclick="selectModalRadio('${opt.key}', '${choice.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.modalSelections[opt.key] === choice ? 'bg-selva text-white border-selva' : 'bg-white text-madera border-madera/20 hover:border-selva'}">${choice}</button>`).join('')}</div></div>`;
           } else if (opt.type === 'multi') {
             const chosen = state.modalSelections[opt.key] || [];
-            html += `
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <p class="text-xs font-extrabold uppercase tracking-wider text-madera">${opt.label}</p>
-                  <span class="text-[11px] font-bold text-guacamaya">${chosen.length}/${opt.max} seleccionados</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${opt.choices.map(choice => {
-                    const active = chosen.includes(choice);
-                    return `
-                      <button type="button" onclick="toggleModalMulti('${opt.key}', '${choice.replace(/'/g, "\\'")}', ${opt.max})"
-                        class="px-3 py-2 rounded-xl text-xs font-bold border text-left flex items-center justify-between transition ${
-                          active ? 'bg-selva text-white border-selva' : 'bg-white text-madera border-madera/20 hover:bg-pergaminoDark'
-                        }">
-                        <span>${choice}</span>${active ? '<span>✓</span>' : ''}
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
+            html += `<div><div class="flex items-center justify-between mb-2"><p class="text-xs font-extrabold uppercase tracking-wider text-madera">${opt.label}</p><span class="text-[11px] font-bold text-guacamaya">${chosen.length}/${opt.max} seleccionados</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opt.choices.map(choice => { const active = chosen.includes(choice); return `<button type="button" onclick="toggleModalMulti('${opt.key}', '${choice.replace(/'/g, "\\'")}', ${opt.max})" class="px-3 py-2 rounded-xl text-xs font-bold border text-left flex items-center justify-between transition ${active ? 'bg-selva text-white border-selva' : 'bg-white text-madera border-madera/20 hover:bg-pergaminoDark'}"><span>${choice}</span>${active ? '<span>✓</span>' : ''}</button>`; }).join('')}</div></div>`;
           }
         });
       }
       container.innerHTML = html;
     }
-
     function selectModalVariant(idx) { state.modalVariantIdx = idx; renderModalOptions(); updateModalPricing(); }
     function selectModalRadio(key, val) { state.modalSelections[key] = val; renderModalOptions(); }
     function toggleModalMulti(key, val, max) {
@@ -1344,16 +1217,8 @@ if (badge) {
       state.modalSelections[key] = list;
       renderModalOptions();
     }
-    function changeModalQty(d) {
-      state.modalQty = Math.max(1, state.modalQty + d);
-      document.getElementById('dishModalQty').textContent = state.modalQty;
-      updateModalPricing();
-    }
-    function getCurrentModalUnitPrice() {
-      const d = state.modalDish;
-      if (!d) return null;
-      return (d.variants && state.modalVariantIdx >= 0) ? d.variants[state.modalVariantIdx].price : d.price;
-    }
+    function changeModalQty(d) { state.modalQty = Math.max(1, state.modalQty + d); document.getElementById('dishModalQty').textContent = state.modalQty; updateModalPricing(); }
+    function getCurrentModalUnitPrice() { const d = state.modalDish; if (!d) return null; return (d.variants && state.modalVariantIdx >= 0) ? d.variants[state.modalVariantIdx].price : d.price; }
     function updateModalPricing() {
       const unit = getCurrentModalUnitPrice();
       if (unit === null) {
@@ -1383,14 +1248,7 @@ if (badge) {
           else if (typeof val === 'string') details.push(val);
         });
       }
-      state.cart.push({
-        uid: Date.now() + Math.random(),
-        name: dish.name,
-        unitPrice: getCurrentModalUnitPrice(),
-        qty: state.modalQty,
-        details: details.join(' · '),
-        note: document.getElementById('dishModalNote').value.trim()
-      });
+      state.cart.push({ uid: Date.now() + Math.random(), name: dish.name, unitPrice: getCurrentModalUnitPrice(), qty: state.modalQty, details: details.join(' · '), note: document.getElementById('dishModalNote').value.trim() });
       closeDishModal();
       renderCart();
       showToast(`"${dish.name}" agregado a tu pedido`);
@@ -1399,22 +1257,9 @@ if (badge) {
     // ---------------------------------------------------------
     // 9. CARRITO / COMANDA
     // ---------------------------------------------------------
-    function openCartDrawer() {
-      document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
-      document.getElementById('cartDrawer').classList.remove('translate-x-full');
-      renderCart();
-    }
-    function closeCartDrawer() {
-      document.getElementById('cartDrawerBackdrop').classList.add('hidden');
-      document.getElementById('cartDrawer').classList.add('translate-x-full');
-    }
-    function updateCartItemQty(uid, delta) {
-      const idx = state.cart.findIndex(i => i.uid === uid);
-      if (idx === -1) return;
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      renderCart();
-    }
+    function openCartDrawer() { document.getElementById('cartDrawerBackdrop').classList.remove('hidden'); document.getElementById('cartDrawer').classList.remove('translate-x-full'); renderCart(); }
+    function closeCartDrawer() { document.getElementById('cartDrawerBackdrop').classList.add('hidden'); document.getElementById('cartDrawer').classList.add('translate-x-full'); }
+    function updateCartItemQty(uid, delta) { const idx = state.cart.findIndex(i => i.uid === uid); if (idx === -1) return; state.cart[idx].qty += delta; if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1); renderCart(); }
     function clearCart() { state.cart = []; renderCart(); showToast('Pedido vaciado'); }
 
     function renderCart() {
@@ -1430,26 +1275,7 @@ if (badge) {
       list.innerHTML = state.cart.map(item => {
         const sub = item.unitPrice === null ? null : item.unitPrice * item.qty;
         if (sub === null) hasConsult = true; else totalUsd += sub;
-        return `
-          <div class="bg-white rounded-2xl border border-madera/12 p-3.5 shadow-xs space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="font-display text-sm font-bold text-madera leading-snug">${item.name}</h4>
-                ${item.details ? `<p class="text-xs text-madera/70 mt-0.5">${item.details}</p>` : ''}
-                ${item.note ? `<p class="text-[11px] italic text-guacamaya mt-0.5">Nota: ${item.note}</p>` : ''}
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-extrabold text-madera">${sub === null ? 'Consultar' : formatUsd(sub)}</div>
-                <div class="text-[10px] font-bold text-guacamaya">${sub === null ? '' : formatBs(sub)}</div>
-              </div>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button onclick="updateCartItemQty(${item.uid}, -1)" class="w-7 h-7 rounded-full bg-pergamino hover:bg-pergaminoDark text-madera font-bold flex items-center justify-center">−</button>
-              <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
-              <button onclick="updateCartItemQty(${item.uid}, 1)" class="w-7 h-7 rounded-full bg-pergamino hover:bg-pergaminoDark text-madera font-bold flex items-center justify-center">+</button>
-            </div>
-          </div>
-        `;
+        return `<div class="bg-white rounded-2xl border border-madera/12 p-3.5 shadow-xs space-y-2"><div class="flex items-start justify-between gap-2"><div><h4 class="font-display text-sm font-bold text-madera leading-snug">${item.name}</h4>${item.details ? `<p class="text-xs text-madera/70 mt-0.5">${item.details}</p>` : ''}${item.note ? `<p class="text-[11px] italic text-guacamaya mt-0.5">Nota: ${item.note}</p>` : ''}</div><div class="text-right shrink-0"><div class="text-sm font-extrabold text-madera">${sub === null ? 'Consultar' : formatUsd(sub)}</div><div class="text-[10px] font-bold text-guacamaya">${sub === null ? '' : formatBs(sub)}</div></div></div><div class="flex items-center justify-end gap-2 pt-1"><button onclick="updateCartItemQty(${item.uid}, -1)" class="w-7 h-7 rounded-full bg-pergamino hover:bg-pergaminoDark text-madera font-bold flex items-center justify-center">−</button><span class="text-xs font-bold w-5 text-center">${item.qty}</span><button onclick="updateCartItemQty(${item.uid}, 1)" class="w-7 h-7 rounded-full bg-pergamino hover:bg-pergaminoDark text-madera font-bold flex items-center justify-center">+</button></div></div>`;
       }).join('');
       document.getElementById('cartTotalUsd').textContent = formatUsd(totalUsd) + (hasConsult ? ' +*' : '');
       document.getElementById('cartTotalBs').textContent = formatBs(totalUsd) + (hasConsult ? ' (*ítems por consultar)' : '');
@@ -1471,7 +1297,6 @@ if (badge) {
       lines.push('', `*Total estimado:* ${formatUsd(total)} (${formatBs(total)})${hasConsult ? ' + ítems por consultar' : ''}`);
       return lines.join('\n');
     }
-
     function copyOrderMessage() {
       if (!state.cart.length) return showToast('Agrega platos antes de copiar');
       const ta = document.createElement('textarea');
@@ -1491,108 +1316,27 @@ if (badge) {
     // 10. ENCICLOPEDIA DE INGREDIENTES
     // ---------------------------------------------------------
     function renderEncyclopediaCategories() {
-      document.getElementById('encyclopediaCategoryTabs').innerHTML = ENCY_CATEGORIES.map(cat => {
-        const active = state.encyclopediaCategory === cat;
-        return `
-          <button onclick="setEncyclopediaCategory('${cat}')"
-            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${
-              active ? 'bg-selva text-white border-selva shadow-sm' : 'bg-white text-madera border-madera/15 hover:bg-pergaminoDark'
-            }">
-            ${cat}
-          </button>
-        `;
-      }).join('');
+      document.getElementById('encyclopediaCategoryTabs').innerHTML = ENCY_CATEGORIES.map(cat => `<button onclick="setEncyclopediaCategory('${cat}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${state.encyclopediaCategory === cat ? 'bg-selva text-white border-selva shadow-sm' : 'bg-white text-madera border-madera/15 hover:bg-pergaminoDark'}">${cat}</button>`).join('');
     }
     function setEncyclopediaCategory(cat) { state.encyclopediaCategory = cat; renderEncyclopediaCategories(); renderEncyclopedia(); }
-
     function renderEncyclopedia() {
       const items = INGREDIENTS.filter(i => state.encyclopediaCategory === 'Todos' || i.category === state.encyclopediaCategory);
       document.getElementById('encyclopediaGrid').innerHTML = items.map(ing => {
         const count = MENU_ITEMS.filter(d => (d.ingredients || []).includes(ing.id)).length;
-        return `
-          <article onclick="openIngredientModal('${ing.id}')"
-            class="cursor-pointer bg-white/90 rounded-2xl border border-madera/12 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between group">
-            <div>
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-madera/10" style="background-color: ${ing.color}22;">
-                  ${ing.emoji}
-                </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-pergaminoDark text-madera">${ing.category}</span>
-              </div>
-              <h3 class="font-display text-xl font-bold text-madera group-hover:text-guacamaya transition">${ing.name}</h3>
-              <p class="text-[11px] italic text-madera/60 mb-2">${ing.scientific}</p>
-              <p class="text-sm text-madera/80 leading-relaxed mb-4">${ing.short}</p>
-            </div>
-            <div class="pt-3 border-t border-madera/10 flex items-center justify-between text-xs font-bold text-selva">
-              <span>${count} ${count === 1 ? 'plato en carta' : 'platos en carta'}</span>
-              <span class="group-hover:translate-x-1 transition-transform">Explorar →</span>
-            </div>
-          </article>
-        `;
+        return `<article onclick="openIngredientModal('${ing.id}')" class="cursor-pointer bg-white/90 rounded-2xl border border-madera/12 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between group"><div><div class="flex items-start justify-between gap-3 mb-3"><div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner border border-madera/10" style="background-color: ${ing.color}22;">${ing.emoji}</div><span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-pergaminoDark text-madera">${ing.category}</span></div><h3 class="font-display text-xl font-bold text-madera group-hover:text-guacamaya transition">${ing.name}</h3><p class="text-[11px] italic text-madera/60 mb-2">${ing.scientific}</p><p class="text-sm text-madera/80 leading-relaxed mb-4">${ing.short}</p></div><div class="pt-3 border-t border-madera/10 flex items-center justify-between text-xs font-bold text-selva"><span>${count} ${count === 1 ? 'plato en carta' : 'platos en carta'}</span><span class="group-hover:translate-x-1 transition-transform">Explorar →</span></div></article>`;
       }).join('');
     }
-
     function openIngredientModal(id) {
       const ing = getIngredientById(id);
       if (!ing) return;
       const related = MENU_ITEMS.filter(d => (d.ingredients || []).includes(ing.id));
-      const bar = (label, value, color) => `
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs font-bold text-madera"><span>${label}</span><span>${value}%</span></div>
-          <div class="w-full h-2.5 rounded-full bg-pergaminoDark overflow-hidden">
-            <div class="h-full rounded-full" style="width:${value}%; background-color:${color};"></div>
-          </div>
-        </div>
-      `;
-      document.getElementById('ingredientModalContent').innerHTML = `
-        <div class="p-6 text-pergamino rounded-t-3xl flex items-start justify-between gap-4" style="background: linear-gradient(135deg, #4E2A14 0%, ${ing.color} 145%);">
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl bg-pergamino text-3xl flex items-center justify-center shadow-lg shrink-0">${ing.emoji}</div>
-            <div>
-              <span class="text-[11px] uppercase tracking-widest text-pergamino/85 font-bold">${ing.category}</span>
-              <h3 class="font-display text-2xl sm:text-3xl font-bold leading-tight">${ing.name}</h3>
-              <p class="text-xs italic text-pergamino/85 mt-0.5">${ing.scientific}</p>
-            </div>
-          </div>
-          <button onclick="closeIngredientModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-xl shrink-0">×</button>
-        </div>
-        <div class="p-6 space-y-5">
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-turquesa mb-1">📍 ${ing.origin}</div>
-            <p class="text-sm text-madera/90 leading-relaxed">${ing.history}</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-madera/12 p-4 space-y-3">
-            <h4 class="font-display text-base font-bold text-madera">Perfil Sensorial</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              ${bar('Dulce', ing.profile.dulce, '#E0861B')}
-              ${bar('Ácido', ing.profile.acido, '#3E7D34')}
-              ${bar('Picante', ing.profile.picante, '#C93225')}
-              ${bar('Aromático', ing.profile.aromatico, '#4E2A14')}
-            </div>
-          </div>
-          <div>
-            <h4 class="font-display text-base font-bold text-madera mb-2.5">En el menú de CAPACO</h4>
-            <div class="flex flex-wrap gap-2">
-              ${related.map(d => `
-                <button onclick="jumpToDish('${d.id}')" class="px-3.5 py-2 rounded-xl bg-white border border-madera/20 hover:bg-guacamaya hover:text-white hover:border-guacamaya text-xs font-bold text-madera transition">
-                  ${d.name} →
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
+      const bar = (label, value, color) => `<div class="space-y-1"><div class="flex justify-between text-xs font-bold text-madera"><span>${label}</span><span>${value}%</span></div><div class="w-full h-2.5 rounded-full bg-pergaminoDark overflow-hidden"><div class="h-full rounded-full" style="width:${value}%; background-color:${color};"></div></div></div>`;
+      document.getElementById('ingredientModalContent').innerHTML = `<div class="p-6 text-pergamino rounded-t-3xl flex items-start justify-between gap-4" style="background: linear-gradient(135deg, #4E2A14 0%, ${ing.color} 145%);"><div class="flex items-center gap-4"><div class="w-16 h-16 rounded-2xl bg-pergamino text-3xl flex items-center justify-center shadow-lg shrink-0">${ing.emoji}</div><div><span class="text-[11px] uppercase tracking-widest text-pergamino/85 font-bold">${ing.category}</span><h3 class="font-display text-2xl sm:text-3xl font-bold leading-tight">${ing.name}</h3><p class="text-xs italic text-pergamino/85 mt-0.5">${ing.scientific}</p></div></div><button onclick="closeIngredientModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-xl shrink-0">×</button></div><div class="p-6 space-y-5"><div><div class="text-xs font-extrabold uppercase tracking-wider text-turquesa mb-1">📍 ${ing.origin}</div><p class="text-sm text-madera/90 leading-relaxed">${ing.history}</p></div><div class="bg-white rounded-2xl border border-madera/12 p-4 space-y-3"><h4 class="font-display text-base font-bold text-madera">Perfil Sensorial</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${bar('Dulce', ing.profile.dulce, '#E0861B')}${bar('Ácido', ing.profile.acido, '#3E7D34')}${bar('Picante', ing.profile.picante, '#C93225')}${bar('Aromático', ing.profile.aromatico, '#4E2A14')}</div></div><div><h4 class="font-display text-base font-bold text-madera mb-2.5">En el menú de CAPACO</h4><div class="flex flex-wrap gap-2">${related.map(d => `<button onclick="jumpToDish('${d.id}')" class="px-3.5 py-2 rounded-xl bg-white border border-madera/20 hover:bg-guacamaya hover:text-white hover:border-guacamaya text-xs font-bold text-madera transition">${d.name} →</button>`).join('')}</div></div></div>`;
       const m = document.getElementById('ingredientModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
-
-    function closeIngredientModal() {
-      const m = document.getElementById('ingredientModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
+    function closeIngredientModal() { const m = document.getElementById('ingredientModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function jumpToDish(dishId) {
       closeIngredientModal();
       state.menuCategory = 'Todos';
@@ -1615,34 +1359,9 @@ if (badge) {
     // 11. ORIGEN Y TERRITORIO
     // ---------------------------------------------------------
     function renderTerritories() {
-      document.getElementById('territoryButtons').innerHTML = TERRITORIES.map(t => {
-        const active = state.selectedTerritory === t.id;
-        return `
-          <button onclick="selectTerritory('${t.id}')"
-            class="p-3.5 rounded-2xl border text-left transition-all ${
-              active ? 'bg-turquesa text-white border-turquesa shadow-md' : 'bg-white/85 text-madera border-madera/15 hover:bg-pergaminoDark'
-            }">
-            <div class="font-display text-base font-bold leading-snug">${t.name}</div>
-            <div class="text-[11px] opacity-85 mt-0.5">${t.type}</div>
-          </button>
-        `;
-      }).join('');
-
+      document.getElementById('territoryButtons').innerHTML = TERRITORIES.map(t => `<button onclick="selectTerritory('${t.id}')" class="p-3.5 rounded-2xl border text-left transition-all ${state.selectedTerritory === t.id ? 'bg-turquesa text-white border-turquesa shadow-md' : 'bg-white/85 text-madera border-madera/15 hover:bg-pergaminoDark'}"><div class="font-display text-base font-bold leading-snug">${t.name}</div><div class="text-[11px] opacity-85 mt-0.5">${t.type}</div></button>`).join('');
       const cur = TERRITORIES.find(t => t.id === state.selectedTerritory);
-      document.getElementById('territoryDetail').innerHTML = `
-        <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-turquesa">${cur.type}</span>
-        <h3 class="font-display text-3xl sm:text-4xl font-bold text-madera mt-1 mb-3">${cur.name}</h3>
-        <p class="text-sm sm:text-base text-madera/85 leading-relaxed mb-6">${cur.desc}</p>
-        <div class="bg-pergamino rounded-2xl border border-selva/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] uppercase tracking-wider text-selva font-bold block">Inspiración en la carta</span>
-            <span class="font-display text-lg font-bold text-madera">${cur.dish}</span>
-          </div>
-          <button onclick="jumpToDish('${cur.dishId}')" class="btn-guacamaya text-white text-xs font-bold px-4 py-2.5 rounded-full shrink-0">
-            Ver en el menú →
-          </button>
-        </div>
-      `;
+      document.getElementById('territoryDetail').innerHTML = `<span class="text-xs font-extrabold uppercase tracking-[0.2em] text-turquesa">${cur.type}</span><h3 class="font-display text-3xl sm:text-4xl font-bold text-madera mt-1 mb-3">${cur.name}</h3><p class="text-sm sm:text-base text-madera/85 leading-relaxed mb-6">${cur.desc}</p><div class="bg-pergamino rounded-2xl border border-selva/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><span class="text-[11px] uppercase tracking-wider text-selva font-bold block">Inspiración en la carta</span><span class="font-display text-lg font-bold text-madera">${cur.dish}</span></div><button onclick="jumpToDish('${cur.dishId}')" class="btn-guacamaya text-white text-xs font-bold px-4 py-2.5 rounded-full shrink-0">Ver en el menú →</button></div>`;
     }
     function selectTerritory(id) { state.selectedTerritory = id; renderTerritories(); }
 
@@ -1660,9 +1379,9 @@ if (badge) {
     // 12. INIT
     // ---------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
+      handleAdminQueryParam();
       injectBrandLogos();
-      bindLogoUploader();
-      bindBcvInputs();
+      syncAdminControls();
       loadSavedBcvConfig();
       renderMenuCategories();
       renderMenu();
@@ -1675,8 +1394,14 @@ if (badge) {
         state.menuSearch = e.target.value;
         renderMenu();
       });
+      document.getElementById('adminAuthModal').addEventListener('click', (e) => { if (e.target.id === 'adminAuthModal') closeAdminAuthModal(); });
       document.getElementById('dishModal').addEventListener('click', (e) => { if (e.target.id === 'dishModal') closeDishModal(); });
       document.getElementById('ingredientModal').addEventListener('click', (e) => { if (e.target.id === 'ingredientModal') closeIngredientModal(); });
+
+      if (pendingAdminQueryPrompt) {
+        pendingAdminQueryPrompt = false;
+        openAdminAuthModal();
+      }
     });
   </script>
 </body>
